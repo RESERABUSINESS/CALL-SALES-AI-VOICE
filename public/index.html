@@ -81,13 +81,13 @@
 <body>
   <div class="header">
     <h1>إيجنت المواعيد الذكي</h1>
-    <p>حجز مواعيد بالذكاء الاصطناعي + اتصال صوتي + تقويم قوقل</p>
+    <p>حجز مواعيد بالذكاء الاصطناعي + اتصال صوتي + Cal.com</p>
   </div>
 
   <div class="container">
     <div id="authBanner" class="auth-banner">
-      <span id="authStatus">جاري التحقق من اتصال تقويم قوقل...</span>
-      <a href="/auth/google" id="authBtn" style="display:none">ربط تقويم قوقل</a>
+      <span id="authStatus">جاري التحقق من اتصال Cal.com...</span>
+      <a href="/auth/calcom" id="authBtn" style="display:none">ربط Cal.com</a>
     </div>
 
     <div class="grid">
@@ -148,11 +148,11 @@
         const btn = document.getElementById('authBtn');
         if (data.authenticated) {
           banner.classList.add('connected');
-          status.textContent = 'تقويم قوقل متصل';
+          status.textContent = 'Cal.com متصل';
           btn.style.display = 'none';
           loadAppointments();
         } else {
-          status.textContent = 'تقويم قوقل غير متصل';
+          status.textContent = 'Cal.com غير متصل';
           btn.style.display = 'inline-block';
         }
       } catch {

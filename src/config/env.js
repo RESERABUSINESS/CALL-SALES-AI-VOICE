@@ -17,10 +17,11 @@ module.exports = {
   anthropic: {
     apiKey: process.env.ANTHROPIC_API_KEY,
   },
-  google: {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    redirectUri: process.env.GOOGLE_REDIRECT_URI,
-    calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary',
+  calcom: {
+    apiKey: process.env.CALCOM_API_KEY,
+    baseUrl: process.env.CALCOM_BASE_URL || 'https://api.cal.com/v2',
+    username: process.env.CALCOM_USERNAME || '',
+    eventTypeId: process.env.CALCOM_EVENT_TYPE_ID || '1',
+    eventTypeSlug: process.env.CALCOM_EVENT_TYPE_SLUG || 'appointment',
   },
 };

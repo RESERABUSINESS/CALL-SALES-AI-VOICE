@@ -1,132 +1,102 @@
-const { google } = require('googleapis');
-const fs = require('fs');
-const path = require('path');
 const config = require('../config/env');
 
-const TOKENS_PATH = path.join(__dirname, '../../tokens.json');
+const BASE_URL = config.calcom.baseUrl || 'https://api.cal.com/v2';
+const API_KEY = config.calcom.apiKey;
 
-const oauth2Client = new google.auth.OAuth2(
-  config.google.clientId,
-  config.google.clientSecret,
-  config.google.redirectUri
-);
+async function calcomRequest(path, options = {}) {
+  const url = `${BASE_URL}${path}`;
+  const res = await fetch(url, {
+    method: options.method || 'GET',
+    headers: {
+      'Authorization': `Bearer ${API_KEY}`,
+      'Content-Type': 'application/json',
+      'cal-api-version': '2024-08-13',
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
 
-function loadTokens() {
-  if (fs.existsSync(TOKENS_PATH)) {
-    const tokens = JSON.parse(fs.readFileSync(TOKENS_PATH, 'utf8'));
-    oauth2Client.setCredentials(tokens);
-    return true;
+  if (!res.ok) {
+    const error = await res.text();
+    throw new Error(`Cal.com API error (${res.status}): ${error}`);
   }
-  return false;
-}
 
-function saveTokens(tokens) {
-  fs.writeFileSync(TOKENS_PATH, JSON.stringify(tokens, null, 2));
+  return res.json();
 }
 
 function getAuthUrl() {
-  return oauth2Client.generateAuthUrl({
-    access_type: 'offline',
-    scope: ['https://www.googleapis.com/auth/calendar'],
-    prompt: 'consent',
-  });
-}
-
-async function handleCallback(code) {
-  const { tokens } = await oauth2Client.getToken(code);
-  oauth2Client.setCredentials(tokens);
-  saveTokens(tokens);
-  return tokens;
+  return `${config.calcom.baseUrl || 'https://app.cal.com'}/${config.calcom.username}`;
 }
 
 function isAuthenticated() {
-  return loadTokens();
+  return !!API_KEY;
 }
 
 async function getAvailableSlots(date) {
-  loadTokens();
-  const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+  const startTime = `${date}T09:00:00.000Z`;
+  const endTime = `${date}T17:00:00.000Z`;
 
-  const startOfDay = new Date(date);
-  startOfDay.setHours(9, 0, 0, 0);
-  const endOfDay = new Date(date);
-  endOfDay.setHours(17, 0, 0, 0);
+  const data = await calcomRequest(
+    `/slots?startTime=${startTime}&endTime=${endTime}&eventTypeSlug=${config.calcom.eventTypeSlug}`
+  );
 
-  const res = await calendar.events.list({
-    calendarId: config.google.calendarId,
-    timeMin: startOfDay.toISOString(),
-    timeMax: endOfDay.toISOString(),
-    singleEvents: true,
-    orderBy: 'startTime',
-  });
+  const slots = [];
+  const slotsData = data.data?.slots || data.slots || {};
 
-  const busySlots = (res.data.items || []).map((event) => ({
-    start: new Date(event.start.dateTime || event.start.date),
-    end: new Date(event.end.dateTime || event.end.date),
-  }));
-
-  const available = [];
-  let cursor = new Date(startOfDay);
-
-  for (const busy of busySlots) {
-    if (cursor < busy.start) {
-      available.push({
-        start: new Date(cursor),
-        end: new Date(busy.start),
+  for (const [day, daySlots] of Object.entries(slotsData)) {
+    for (const slot of daySlots) {
+      slots.push({
+        start: new Date(slot.time || slot.start),
+        end: new Date(new Date(slot.time || slot.start).getTime() + 30 * 60000),
       });
     }
-    if (busy.end > cursor) {
-      cursor = new Date(busy.end);
-    }
   }
 
-  if (cursor < endOfDay) {
-    available.push({
-      start: new Date(cursor),
-      end: new Date(endOfDay),
-    });
-  }
-
-  return available;
+  return slots;
 }
 
 async function bookAppointment({ summary, description, startTime, endTime, attendeeEmail }) {
-  loadTokens();
-  const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
-
-  const event = {
-    summary,
-    description,
-    start: { dateTime: new Date(startTime).toISOString(), timeZone: 'Asia/Riyadh' },
-    end: { dateTime: new Date(endTime).toISOString(), timeZone: 'Asia/Riyadh' },
-  };
-
-  if (attendeeEmail) {
-    event.attendees = [{ email: attendeeEmail }];
-  }
-
-  const res = await calendar.events.insert({
-    calendarId: config.google.calendarId,
-    resource: event,
-    sendUpdates: 'all',
+  const data = await calcomRequest('/bookings', {
+    method: 'POST',
+    body: {
+      eventTypeId: parseInt(config.calcom.eventTypeId),
+      start: new Date(startTime).toISOString(),
+      attendee: {
+        name: summary,
+        email: attendeeEmail || 'guest@example.com',
+        timeZone: 'Asia/Riyadh',
+      },
+      metadata: {
+        description: description || '',
+      },
+    },
   });
 
-  return res.data;
+  return {
+    id: data.data?.id || data.id,
+    htmlLink: data.data?.meetingUrl || '',
+    summary,
+    start: { dateTime: startTime },
+    end: { dateTime: endTime },
+  };
 }
 
 async function listUpcomingAppointments(maxResults = 10) {
-  loadTokens();
-  const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+  const data = await calcomRequest(
+    `/bookings?status=upcoming&take=${maxResults}`
+  );
 
-  const res = await calendar.events.list({
-    calendarId: config.google.calendarId,
-    timeMin: new Date().toISOString(),
-    maxResults,
-    singleEvents: true,
-    orderBy: 'startTime',
-  });
+  const bookings = data.data?.bookings || data.data || [];
+  return bookings.map((b) => ({
+    id: b.id,
+    summary: b.title || b.eventType?.title || 'موعد',
+    start: { dateTime: b.startTime || b.start },
+    end: { dateTime: b.endTime || b.end },
+    attendees: b.attendees || [],
+  }));
+}
 
-  return res.data.items || [];
+async function handleCallback(code) {
+  return { message: 'Cal.com uses API key, no OAuth callback needed' };
 }
 
 module.exports = {
