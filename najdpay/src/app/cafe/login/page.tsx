@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { currentStaff } from "@/lib/auth";
 import StaffLogin from "@/components/StaffLogin";
 import ThemeToggle from "@/components/ThemeToggle";
+import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,7 @@ export default async function StaffLoginPage() {
       <section className="cafe-login-form">
         <div className="stack" style={{ width: "100%", maxWidth: 400 }}>
           <div className="row" style={{ justifyContent: "flex-end" }}><ThemeToggle /></div>
-          <StaffLogin />
+          <StaffLogin demo={env.demoMode} />
         </div>
       </section>
     </div>
