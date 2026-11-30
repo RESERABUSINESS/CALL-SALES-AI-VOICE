@@ -1,0 +1,13 @@
+{
+  "name": "نجد باي للمقاهي",
+  "short_name": "نجد باي مقهى",
+  "description": "لوحة المقهى: الماسح والمشتركين والباقات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/cafe",
+  "scope": "/cafe",
+  "display": "standalone",
+  "background_color": "#17211a",
+  "theme_color": "#17211a",
+  "icons": [{ "src": "/icon-cafe.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

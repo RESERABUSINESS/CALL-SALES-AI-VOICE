@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { env } from "@/lib/env";
 
@@ -23,14 +24,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // الوضع المحفوظ: فاتح أو ليلي. بدونه يتبع إعداد الجهاز.
+  const theme = cookies().get("np_theme")?.value;
+  const dataTheme = theme === "light" || theme === "dark" ? theme : undefined;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" data-theme={dataTheme}>
       <body className={thmanyah.variable}>
-        {env.demoMode && (
-          <div style={{ background: "var(--saffron-soft)", color: "var(--saffron)", textAlign: "center", fontWeight: 700, fontSize: ".88rem", padding: "8px 16px" }}>
-            نسخة تجريبية: الدفع وهمي ورمز التحقق يظهر على الشاشة
-          </div>
-        )}
+        {env.demoMode && <div className="demo-bar">نسخة تجريبية: الدفع وهمي ورمز التحقق يظهر على الشاشة</div>}
         {children}
       </body>
     </html>

@@ -19,10 +19,7 @@ export default async function JoinPage({ params }: { params: { slug: string; pac
 
   return (
     <main className="page narrow">
-      <div className="top">
-        <Link className="brand" href="/">نجد باي</Link>
-        <Link className="btn btn-ghost btn-sm" href={`/c/${pkg.cafe.slug}`}>رجوع للباقات</Link>
-      </div>
+      <Link className="small" href={`/c/${pkg.cafe.slug}`} style={{ fontWeight: 700, textDecoration: "none" }}>→ رجوع للباقات</Link>
       <div className="card stack">
         <div className="muted small">{pkg.cafe.name}</div>
         <h1 style={{ fontSize: "1.25rem" }}>{pkg.title} · {num(pkg.cups)} كوب</h1>

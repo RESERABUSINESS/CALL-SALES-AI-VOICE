@@ -33,10 +33,6 @@ export default async function CafePage({ params }: { params: { slug: string } })
 
   return (
     <main className="page narrow">
-      <div className="top">
-        <Link className="brand" href="/">نجد باي</Link>
-        <Link className="btn btn-ghost btn-sm" href="/me">اشتراكاتي</Link>
-      </div>
       <div className="cafe-head">
         <div className="cafe-logo">{cafe.name.replace(/^قهوة\s+/, "").slice(0, 1)}</div>
         <div>

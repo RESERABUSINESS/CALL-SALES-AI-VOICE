@@ -16,7 +16,6 @@ export default async function MePage() {
   if (!customer) {
     return (
       <main className="page narrow">
-        <div className="top"><Link className="brand" href="/">نجد باي</Link></div>
         <LoginForm />
       </main>
     );
@@ -31,14 +30,13 @@ export default async function MePage() {
   return (
     <main className="page narrow">
       <div className="top">
-        <Link className="brand" href="/">نجد باي</Link>
+        <h1 style={{ fontSize: "1.3rem" }}>أهلًا {customer.name}</h1>
         <LogoutButton kind="customer" />
       </div>
-      <h1 style={{ fontSize: "1.3rem" }}>اشتراكاتي</h1>
       {!subs.length && (
         <div className="card stack">
           <p className="muted">ما عندك اشتراك فعّال.</p>
-          <Link className="btn" href="/c/almarkaz">شوف باقات المقهى التجريبي</Link>
+          <Link className="btn" href="/">تصفح المقاهي</Link>
         </div>
       )}
       {subs.map((s) => {
