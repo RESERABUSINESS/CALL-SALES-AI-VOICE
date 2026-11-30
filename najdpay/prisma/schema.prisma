@@ -76,6 +76,9 @@ model Package {
   active           Boolean        @default(true)
   sort             Int            @default(0)
   createdAt        DateTime       @default(now())
+  // منتج الباقة في حساب ستريم باي الخاص بالمقهى، وبأي سعر انعمل (لو تغيّر السعر ننشئ منتج جديد)
+  spProductId      String?
+  spProductPrice   Int?
   items            PackageItem[]
   subscriptions    Subscription[]
 }
@@ -140,7 +143,7 @@ model Payment {
   subscriptionId String
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   amountHalalas  Int
-  provider       String // mock | moyasar
+  provider       String // mock | streampay
   status         String // pending | paid | failed
   providerRef    String?
   createdAt      DateTime     @default(now())

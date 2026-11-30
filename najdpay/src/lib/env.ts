@@ -15,8 +15,8 @@ export const env = {
   isProd,
   sessionSecret: () => secret("SESSION_SECRET"),
   codeSecret: () => secret("CODE_SECRET"),
-  // mock = صفحة دفع تجريبية، moyasar = بوابة ميسر (لسا ما تفعّلت)
-  paymentsProvider: (process.env.PAYMENTS_PROVIDER ?? "mock") as "mock" | "moyasar",
+  // mock = صفحة دفع تجريبية، streampay = ستريم باي على حساب كل مقهى
+  paymentsProvider: (process.env.PAYMENTS_PROVIDER === "streampay" ? "streampay" : "mock") as "mock" | "streampay",
   // الرسائل: taqnyat لو فيه TAQNYAT_TOKEN و SMS_SENDER، وإلا تنطبع في سجل الخادم
   smsConfig: (): SmsConfig => {
     const token = process.env.TAQNYAT_TOKEN, sender = process.env.SMS_SENDER;

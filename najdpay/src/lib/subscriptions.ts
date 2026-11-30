@@ -4,7 +4,7 @@ import { env } from "./env";
 import { checkCode } from "./code";
 import { decideRedeem, COOLDOWN_MS } from "./rules";
 import { EMP_PREFIX, redeemEmployee, type EmployeeRedeemResult } from "./companies";
-import { createInvoice, fetchInvoice, isPaidInFull } from "./moyasar";
+import { checkPaymentLink, createPaymentLink, createProduct } from "./streampay";
 import { open } from "./vault";
 
 export const PERIOD_DAYS = 30;
@@ -26,7 +26,7 @@ export async function startCheckout(customerId: string, packageId: string) {
 
   // بوابة حقيقية: لازم المقهى يكون رابط حساب الدفع الخاص فيه
   let cafeKey: string | null = null;
-  if (env.paymentsProvider === "moyasar") {
+  if (env.paymentsProvider === "streampay") {
     cafeKey = pkg.cafe.paymentKeyEnc ? open(env.paymentKeysSecret(), pkg.cafe.paymentKeyEnc) : null;
     if (!cafeKey) return { ok: false as const, error: "المقهى لسا ما ربط حساب الدفع. جرّب لاحقًا." };
   }
@@ -55,18 +55,25 @@ export async function startCheckout(customerId: string, packageId: string) {
 
   if (env.paymentsProvider === "mock") return { ok: true as const, redirect: `/pay/mock/${payment.id}` };
 
-  // ميسر: فاتورة على حساب المقهى، والعميل يرجع لصفحة التأكيد عندنا بعد الدفع
+  // ستريم باي: رابط دفع على حساب المقهى، والعميل يرجع لصفحة التأكيد عندنا بعد الدفع
   try {
-    const inv = await createInvoice(cafeKey!, {
-      amountHalalas: pkg.priceHalalas,
-      description: `${pkg.cafe.name} · باقة ${pkg.title} · ${pkg.cups} كوب`,
-      returnUrl: `${env.appUrl.replace(/\/$/, "")}/pay/return/${payment.id}`,
+    let productId = pkg.spProductId;
+    if (!productId || pkg.spProductPrice !== pkg.priceHalalas) {
+      productId = await createProduct(cafeKey!, { name: `${pkg.cafe.name} · باقة ${pkg.title} · ${pkg.cups} كوب`, priceHalalas: pkg.priceHalalas });
+      await db.package.update({ where: { id: pkg.id }, data: { spProductId: productId, spProductPrice: pkg.priceHalalas } });
+    }
+    const back = `${env.appUrl.replace(/\/$/, "")}/pay/return/${payment.id}`;
+    const link = await createPaymentLink(cafeKey!, {
+      productId,
+      name: `${pkg.cafe.name} · ${pkg.title}`,
+      successUrl: back,
+      failureUrl: `${back}?f=1`,
       paymentId: payment.id,
     });
-    await db.payment.update({ where: { id: payment.id }, data: { providerRef: inv.id } });
-    return { ok: true as const, redirect: inv.url! };
+    await db.payment.update({ where: { id: payment.id }, data: { providerRef: link.id } });
+    return { ok: true as const, redirect: link.url };
   } catch (e) {
-    console.error("moyasar invoice failed", e);
+    console.error("streampay checkout failed", e);
     await db.payment.update({ where: { id: payment.id }, data: { status: "failed" } });
     await db.subscription.update({ where: { id: sub.id }, data: { status: "cancelled" } });
     return { ok: false as const, error: "تعذر فتح صفحة الدفع. جرّب بعد شوي." };
@@ -78,16 +85,18 @@ export async function confirmPayment(paymentId: string): Promise<"paid" | "pendi
   const payment = await db.payment.findUnique({ where: { id: paymentId }, include: { subscription: { include: { cafe: true } } } });
   if (!payment) return "failed";
   if (payment.status !== "pending") return payment.status === "paid" ? "paid" : "failed";
-  if (payment.provider !== "moyasar" || !payment.providerRef) return "pending";
+  if (payment.provider !== "streampay" || !payment.providerRef) return "pending";
   const enc = payment.subscription.cafe.paymentKeyEnc;
   const key = enc ? open(env.paymentKeysSecret(), enc) : null;
   if (!key) return "pending";
-  const inv = await fetchInvoice(key, payment.providerRef);
-  if (isPaidInFull(inv, payment.amountHalalas)) {
+  const r = await checkPaymentLink(key, payment.providerRef, payment.amountHalalas);
+  if (r === "paid") {
     await markPaymentPaid(payment.id);
     return "paid";
   }
-  if (["failed", "expired", "canceled", "cancelled", "voided"].includes(inv.status)) {
+  if (r === "review") console.error("streampay payment needs review", payment.id);
+  // رابط الدفع ينتهي بعد ساعة. بعدها بيوم ما ندوّر عليه، والطلب المعلّق ينقفل.
+  if (r === "unpaid" && Date.now() - payment.createdAt.getTime() > 26 * 3600e3) {
     await markPaymentFailed(payment.id);
     return "failed";
   }
@@ -96,9 +105,9 @@ export async function confirmPayment(paymentId: string): Promise<"paid" | "pendi
 
 // لو العميل قفل المتصفح قبل ما يرجع، نتأكد من دفعاته المعلقة لما يفتح اشتراكاته
 export async function reconcileCustomer(customerId: string) {
-  const since = new Date(Date.now() - 24 * 3600e3);
+  const since = new Date(Date.now() - 3 * 24 * 3600e3);
   const pending = await db.payment.findMany({
-    where: { status: "pending", provider: "moyasar", createdAt: { gte: since }, subscription: { customerId } },
+    where: { status: "pending", provider: "streampay", createdAt: { gte: since }, subscription: { customerId } },
     select: { id: true },
     take: 5,
   });

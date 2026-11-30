@@ -7,7 +7,7 @@ import { confirmPayment } from "@/lib/subscriptions";
 
 export const dynamic = "force-dynamic";
 
-export default async function PayReturn({ params }: { params: { id: string } }) {
+export default async function PayReturn({ params, searchParams }: { params: { id: string }; searchParams: { f?: string } }) {
   const customer = await currentCustomer();
   const payment = await db.payment.findUnique({ where: { id: params.id }, include: { subscription: { include: { cafe: true } } } });
   if (!customer || !payment || payment.subscription.customerId !== customer.id) notFound();
@@ -19,6 +19,8 @@ export default async function PayReturn({ params }: { params: { id: string } }) 
     console.error("confirm failed", e);
   }
   if (status === "paid") redirect("/me?new=1");
+  // رجع من صفحة الفشل في البوابة وما لقينا دفعة: نعرض إن الدفع ما تم (ونظل نتأكد لاحقًا لو وصل متأخر)
+  if (status === "pending" && searchParams.f === "1") status = "failed";
 
   return (
     <main className="page narrow">

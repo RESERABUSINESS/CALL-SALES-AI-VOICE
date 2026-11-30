@@ -24,11 +24,11 @@ export default function AdminCafeActions({ id, status, keyMask }: { id: string; 
 
   const keyInput = (
     <input
-      aria-label="مفتاح الدفع السري للمقهى"
+      aria-label="مفتاح ستريم باي للمقهى"
       type="password"
       dir="ltr"
       autoComplete="off"
-      placeholder="sk_live_…"
+      placeholder="مفتاح ستريم باي (API key)"
       value={key}
       onChange={(e) => setKey(e.target.value)}
     />
@@ -52,7 +52,7 @@ export default function AdminCafeActions({ id, status, keyMask }: { id: string; 
         )}
         {status === "approved" && !editKey && !confirm && (
           <>
-            <button className="btn btn-sm btn-ghost" onClick={() => setEditKey(true)}>{keyMask ? "غيّر مفتاح الدفع" : "اربط مفتاح الدفع"}</button>
+            <button className="btn btn-sm btn-ghost" onClick={() => setEditKey(true)}>{keyMask ? "غيّر مفتاح ستريم باي" : "اربط مفتاح ستريم باي"}</button>
             <button className="btn btn-sm btn-ghost" onClick={() => setConfirm(true)}>إيقاف</button>
           </>
         )}

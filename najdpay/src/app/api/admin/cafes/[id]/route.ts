@@ -2,7 +2,7 @@ import { body, fail, ok } from "@/lib/api";
 import { isAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { mask, seal } from "@/lib/vault";
+import { mask, open, seal } from "@/lib/vault";
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   if (!isAdmin()) return fail("سجّل دخول المشرف أول.", 401);
@@ -11,11 +11,15 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   const b = await body<{ action?: string; paymentKey?: string }>(req);
 
   if (b?.action === "approve" || b?.action === "set_key") {
-    // المفتاح السري لحساب المقهى في بوابة الدفع، ينحفظ مشفّر ويظهر مختصر بس
+    // مفتاح ستريم باي الخاص بحساب المقهى، ينحفظ مشفّر ويظهر مختصر بس
     const key = typeof b.paymentKey === "string" ? b.paymentKey.trim() : "";
-    if (key && !/^sk_(test|live)_[A-Za-z0-9]{10,100}$/.test(key)) return fail("المفتاح السري لازم يبدأ بـ sk_test_ أو sk_live_.");
+    if (key && !/^[A-Za-z0-9_\-.:]{20,300}$/.test(key)) return fail("مفتاح ستريم باي غير صحيح. انسخه كامل من إعدادات ستريم باي.");
     if (b.action === "set_key" && !key) return fail("أدخل المفتاح السري.");
     const keyData = key ? { paymentKeyEnc: seal(env.paymentKeysSecret(), key), paymentAccount: mask(key) } : {};
+    // منتجات الباقات تابعة للحساب القديم، فتنعاد تلقائي بالحساب الجديد
+    if (key && key !== (cafe.paymentKeyEnc ? open(env.paymentKeysSecret(), cafe.paymentKeyEnc) : null)) {
+      await db.package.updateMany({ where: { cafeId: cafe.id }, data: { spProductId: null, spProductPrice: null } });
+    }
     await db.cafe.update({
       where: { id: cafe.id },
       data: b.action === "approve" ? { status: "approved", approvedAt: cafe.approvedAt ?? new Date(), ...keyData } : keyData,

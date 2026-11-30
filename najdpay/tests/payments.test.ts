@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mask, open, seal } from "../src/lib/vault";
-import { createInvoice, fetchInvoice, isPaidInFull } from "../src/lib/moyasar";
+import { checkPaymentLink, createPaymentLink, createProduct, toHalalas } from "../src/lib/streampay";
 import { sendSmsWith, toInternational } from "../src/lib/sms";
 
 const MASTER = "master-secret-master-secret-master-secret";
@@ -33,31 +33,73 @@ describe("vault", () => {
   });
 });
 
-describe("moyasar", () => {
-  it("creates an invoice with basic auth and halalas", async () => {
-    const f = stubFetch(201, { id: "inv_123", status: "initiated", amount: 15000, currency: "SAR", url: "https://checkout.example/inv_123" });
-    const inv = await createInvoice(KEY, { amountHalalas: 15000, description: "باقة", returnUrl: "https://x/pay/return/p1", paymentId: "p1" });
-    expect(inv.url).toContain("inv_123");
-    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.moyasar.com/v1/invoices");
-    expect((init.headers as Record<string, string>).Authorization).toBe("Basic " + Buffer.from(`${KEY}:`).toString("base64"));
-    expect(JSON.parse(init.body as string)).toMatchObject({ amount: 15000, currency: "SAR", metadata: { najdpay_payment_id: "p1" } });
+// يرد على كل طلب حسب المسار، ويسجّل الطلبات
+function routeFetch(routes: Record<string, unknown>) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const f = vi.fn(async (u: URL | string, init: RequestInit) => {
+    const url = String(u);
+    calls.push({ url, init });
+    const path = new URL(url).pathname.replace("/api/v2", "");
+    const hit = Object.entries(routes).find(([k]) => path === k);
+    if (!hit) return new Response("{}", { status: 404 });
+    return new Response(JSON.stringify(hit[1]), { status: 200 });
   });
-  it("throws on gateway errors", async () => {
+  vi.stubGlobal("fetch", f);
+  return calls;
+}
+const paidInvoice = {
+  id: "inv1", status: "COMPLETED", payment_link_id: "pl_123", currency: "SAR", total_amount: "150.00",
+  paid_amount_in_smallest_unit: 15000, remaining_amount_in_smallest_unit: 0, total_refunded: "0", payments: [{ id: "pay_1" }],
+};
+const paidPayment = { id: "pay_1", current_status: "SUCCEEDED", currency: "SAR", amount_in_smallest_unit: 15000, amount_refunded: 0 };
+
+describe("streampay", () => {
+  it("converts SAR strings safely", () => {
+    expect(toHalalas("150.00")).toBe(15000);
+    expect(toHalalas("12.5")).toBe(1250);
+    expect(toHalalas("abc")).toBeNull();
+  });
+  it("creates a one-off product with the api key header", async () => {
+    const calls = routeFetch({ "/products": { id: "prod_1" } });
+    expect(await createProduct(KEY, { name: "باقة", priceHalalas: 15000 })).toBe("prod_1");
+    expect((calls[0].init.headers as Record<string, string>)["x-api-key"]).toBe(KEY);
+    expect(JSON.parse(calls[0].init.body as string)).toMatchObject({ price: "150.00", type: "ONE_OFF", is_one_time: true });
+  });
+  it("creates a single-use payment link back to our return page", async () => {
+    const calls = routeFetch({ "/payment_links": { id: "pl_123", url: "https://pay.example/pl_123" } });
+    const link = await createPaymentLink(KEY, { productId: "prod_1", name: "x", successUrl: "https://a/pay/return/p1", failureUrl: "https://a/pay/return/p1?f=1", paymentId: "p1" });
+    expect(link).toEqual({ id: "pl_123", url: "https://pay.example/pl_123" });
+    expect(JSON.parse(calls[0].init.body as string)).toMatchObject({
+      currency: "SAR", items: [{ product_id: "prod_1", quantity: 1 }], max_number_of_payments: 1, custom_metadata: { najdpay_payment_id: "p1" },
+    });
+  });
+  it("paid only when one complete invoice and a succeeded payment match the amount", async () => {
+    const calls = routeFetch({ "/invoices": { data: [paidInvoice] }, "/payments/pay_1": paidPayment });
+    expect(await checkPaymentLink(KEY, "pl_123", 15000)).toBe("paid");
+    const q = new URL(calls[0].url).searchParams;
+    expect(q.get("payment_link_id")).toBe("pl_123");
+    expect(q.getAll("statuses")).toEqual(["COMPLETED"]);
+  });
+  it("wrong amount, refund or two invoices go to review", async () => {
+    routeFetch({ "/invoices": { data: [paidInvoice] }, "/payments/pay_1": paidPayment });
+    expect(await checkPaymentLink(KEY, "pl_123", 9900)).toBe("review");
+    routeFetch({ "/invoices": { data: [{ ...paidInvoice, total_refunded: "150.00" }] }, "/payments/pay_1": paidPayment });
+    expect(await checkPaymentLink(KEY, "pl_123", 15000)).toBe("review");
+    routeFetch({ "/invoices": { data: [paidInvoice, { ...paidInvoice, id: "inv2" }] } });
+    expect(await checkPaymentLink(KEY, "pl_123", 15000)).toBe("review");
+    routeFetch({ "/invoices": { data: [paidInvoice] }, "/payments/pay_1": { ...paidPayment, current_status: "FAILED" } });
+    expect(await checkPaymentLink(KEY, "pl_123", 15000)).toBe("review");
+  });
+  it("no invoice and nothing collected is unpaid", async () => {
+    routeFetch({ "/invoices": { data: [] }, "/payment_links/pl_123": { id: "pl_123", amount_collected: "0.00" } });
+    expect(await checkPaymentLink(KEY, "pl_123", 15000)).toBe("unpaid");
+  });
+  it("gateway errors throw and odd ids are refused before calling", async () => {
     stubFetch(401, { message: "unauthorized" });
-    await expect(fetchInvoice(KEY, "inv_123")).rejects.toThrow(/401/);
-  });
-  it("rejects odd invoice ids before calling", async () => {
+    await expect(checkPaymentLink(KEY, "pl_123", 15000)).rejects.toThrow(/401/);
     const f = stubFetch(200, {});
-    await expect(fetchInvoice(KEY, "../payments")).rejects.toThrow();
+    await expect(checkPaymentLink(KEY, "../x", 15000)).rejects.toThrow();
     expect(f).not.toHaveBeenCalled();
-  });
-  it("only counts paid, exact amount, SAR", () => {
-    const base = { id: "i", status: "paid", amount: 15000, currency: "SAR" };
-    expect(isPaidInFull(base, 15000)).toBe(true);
-    expect(isPaidInFull({ ...base, status: "initiated" }, 15000)).toBe(false);
-    expect(isPaidInFull({ ...base, amount: 100 }, 15000)).toBe(false);
-    expect(isPaidInFull({ ...base, currency: "USD" }, 15000)).toBe(false);
   });
 });
 

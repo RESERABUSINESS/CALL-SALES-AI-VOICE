@@ -54,7 +54,7 @@ export default async function AdminPage() {
               </div>
               <div className="small">
                 <div>{owner ? <>{owner.name} · <span dir="ltr">{owner.phone}</span></> : <span className="muted">بدون صاحب مقهى</span>}</div>
-                <div className="muted">{num(c._count.packages)} باقات ظاهرة · {num(c._count.subscriptions)} مشترك نشط{c.paymentAccount ? <> · مفتاح الدفع <span dir="ltr">{c.paymentAccount}</span></> : <> · <span style={{ color: "var(--saffron)" }}>ما ربط مفتاح الدفع</span></>}</div>
+                <div className="muted">{num(c._count.packages)} باقات ظاهرة · {num(c._count.subscriptions)} مشترك نشط{c.paymentAccount ? <> · ستريم باي <span dir="ltr">{c.paymentAccount}</span></> : <> · <span style={{ color: "var(--saffron)" }}>ما ربط ستريم باي</span></>}</div>
               </div>
               <AdminCafeActions id={c.id} status={c.status} keyMask={c.paymentAccount ?? ""} />
             </div>
