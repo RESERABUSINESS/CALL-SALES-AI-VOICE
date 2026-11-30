@@ -3,6 +3,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { checkCode } from "./code";
 import { decideRedeem, COOLDOWN_MS } from "./rules";
+import { EMP_PREFIX, redeemEmployee, type EmployeeRedeemResult } from "./companies";
 
 export const PERIOD_DAYS = 30;
 
@@ -76,12 +77,14 @@ export async function markPaymentFailed(paymentId: string) {
 }
 
 export type RedeemResult =
-  | { ok: true; customerName: string; title: string; cupsLeft: number; cups: number; items: SnapshotItem[] }
+  | { ok: true; kind: "subscription"; customerName: string; title: string; cupsLeft: number; cups: number; items: SnapshotItem[] }
+  | EmployeeRedeemResult
   | { ok: false; reason: string; waitSeconds?: number; customerName?: string };
 
 export async function redeem(staff: { id: string; cafeId: string }, payload: string, now = new Date()): Promise<RedeemResult> {
   const code = checkCode(env.codeSecret(), payload, now.getTime());
   if (!code.ok) return { ok: false, reason: code.reason };
+  if (code.subscriptionId.startsWith(EMP_PREFIX)) return redeemEmployee(staff, code.subscriptionId.slice(EMP_PREFIX.length), now);
 
   const sub = await db.subscription.findUnique({
     where: { id: code.subscriptionId },
@@ -114,6 +117,7 @@ export async function redeem(staff: { id: string; cafeId: string }, payload: str
 
   return {
     ok: true,
+    kind: "subscription",
     customerName: sub.customer.name || "عميل",
     title: done.title,
     cups: done.cups,

@@ -7,7 +7,8 @@ import { call } from "./post";
 
 type Item = { name: string; surchargeHalalas: number };
 type Result =
-  | { ok: true; customerName: string; title: string; cupsLeft: number; cups: number; items: Item[] }
+  | { ok: true; kind: "subscription"; customerName: string; title: string; cupsLeft: number; cups: number; items: Item[] }
+  | { ok: true; kind: "employee"; customerName: string; companyName: string; leftToday: number; dailyLimit: number; items: Item[] }
   | { ok: false; reason: string; message: string; waitSeconds?: number; customerName?: string };
 
 const nf = new Intl.NumberFormat("ar-SA");
@@ -108,7 +109,11 @@ export default function Scanner() {
           {res?.ok && (
             <>
               <strong>تم صرف كوب ✓</strong>
-              <span>{res.customerName} · باقة {res.title} · باقي {nf.format(res.cupsLeft)} من {nf.format(res.cups)}</span>
+              {res.kind === "employee" ? (
+                <span>{res.customerName} · موظف في {res.companyName} · باقي له اليوم {nf.format(res.leftToday)} من {nf.format(res.dailyLimit)}</span>
+              ) : (
+                <span>{res.customerName} · باقة {res.title} · باقي {nf.format(res.cupsLeft)} من {nf.format(res.cups)}</span>
+              )}
               <div className="serve"><b>قدّم له: </b>{res.items.map(label).join("، ")}</div>
               <span className="small muted">حار أو بارد · حجم عادي · الحجم الكبير والإضافات على حساب العميل</span>
             </>

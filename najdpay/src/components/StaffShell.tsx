@@ -2,13 +2,18 @@ import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 import ThemeToggle from "./ThemeToggle";
 
-type Props = { cafeName: string; cafeStatus: string; staffName: string; role: string; current: "scan" | "subs" | "menu"; children: React.ReactNode };
+type Props = { cafeName: string; cafeStatus: string; staffName: string; role: string; current: "scan" | "subs" | "menu" | "companies"; children: React.ReactNode };
 
 export default function StaffShell({ cafeName, cafeStatus, staffName, role, current, children }: Props) {
   const links = [
     { key: "scan", href: "/cafe", label: "الماسح واليوم" },
     { key: "subs", href: "/cafe/subscribers", label: "المشتركين" },
-    ...(role === "owner" ? [{ key: "menu", href: "/cafe/menu", label: "القائمة والباقات" }] : []),
+    ...(role === "owner"
+      ? [
+          { key: "menu", href: "/cafe/menu", label: "القائمة والباقات" },
+          { key: "companies", href: "/cafe/companies", label: "الشركات" },
+        ]
+      : []),
   ];
   return (
     <div className="cafe-frame">

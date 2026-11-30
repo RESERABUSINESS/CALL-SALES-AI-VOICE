@@ -311,3 +311,6 @@ thead th { border-top: 0; color: var(--muted); font-weight: 500; font-size: .84r
 .admin-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 .admin-actions input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); width: 180px; }
 @media (max-width: 760px) { .admin-row { grid-template-columns: 1fr; } .admin-actions { justify-content: flex-start; } }
+
+.company-item { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; color: var(--ink); text-decoration: none; }
+.company-item:hover { border-color: var(--accent); }

@@ -89,3 +89,34 @@ describe("helpers", () => {
     expect(verifyPin("1235", h)).toBe(false);
   });
 });
+
+import { decideEmployeeRedeem } from "../src/lib/rules";
+import { riyadhDayStart, riyadhPeriod } from "../src/lib/time";
+
+describe("company coffee rules", () => {
+  const now = new Date(T);
+  const company = { cafeId: "cafe1", status: "active", dailyLimit: 2 };
+  const employee = { active: true, lastRedeemAt: null };
+  it("allows within the daily limit", () => {
+    expect(decideEmployeeRedeem({ staffCafeId: "cafe1", employee, company, usedToday: 1, now })).toEqual({ ok: true });
+  });
+  it("blocks over the limit, paused company, stopped employee and another cafe", () => {
+    expect(decideEmployeeRedeem({ staffCafeId: "cafe1", employee, company, usedToday: 2, now })).toMatchObject({ reason: "daily_limit" });
+    expect(decideEmployeeRedeem({ staffCafeId: "cafe1", employee, company: { ...company, status: "paused" }, usedToday: 0, now })).toMatchObject({ reason: "company_paused" });
+    expect(decideEmployeeRedeem({ staffCafeId: "cafe1", employee: { ...employee, active: false }, company, usedToday: 0, now })).toMatchObject({ reason: "employee_off" });
+    expect(decideEmployeeRedeem({ staffCafeId: "cafe2", employee, company, usedToday: 0, now })).toMatchObject({ reason: "wrong_cafe" });
+  });
+  it("keeps the gap between cups", () => {
+    const r = decideEmployeeRedeem({ staffCafeId: "cafe1", employee: { active: true, lastRedeemAt: new Date(T - 60_000) }, company, usedToday: 1, now });
+    expect(r).toMatchObject({ reason: "cooldown" });
+  });
+});
+
+describe("Riyadh time", () => {
+  it("starts the day at midnight Riyadh time", () => {
+    // 2026-12-01 01:30 Riyadh = 2026-11-30 22:30 UTC
+    const d = riyadhDayStart(new Date("2026-11-30T22:30:00Z"));
+    expect(d.toISOString()).toBe("2026-11-30T21:00:00.000Z");
+    expect(riyadhPeriod(new Date("2026-11-30T22:30:00Z"))).toBe("2026-12");
+  });
+});

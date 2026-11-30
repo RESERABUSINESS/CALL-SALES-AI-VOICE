@@ -22,6 +22,7 @@ model Cafe {
   paymentAccount String?
   createdAt     DateTime       @default(now())
   staff         Staff[]
+  companies     Company[]
   menu          MenuItem[]
   packages      Package[]
   subscriptions Subscription[]
@@ -39,6 +40,7 @@ model Staff {
   lockedUntil    DateTime?
   createdAt      DateTime     @default(now())
   redemptions    Redemption[]
+  employeeRedemptions EmployeeRedemption[]
 
   @@unique([cafeId, phone])
 }
@@ -55,6 +57,7 @@ model MenuItem {
   sort            Int           @default(0)
   createdAt       DateTime      @default(now())
   packages        PackageItem[]
+  companies       CompanyItem[]
 
   @@unique([cafeId, name])
 }
@@ -152,4 +155,74 @@ model OtpCode {
   createdAt DateTime  @default(now())
 
   @@index([phone, createdAt])
+}
+
+// ---------- حسابات الشركات ----------
+
+model Company {
+  id              String          @id @default(cuid())
+  cafeId          String
+  cafe            Cafe            @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  name            String
+  contactName     String?
+  contactPhone    String?
+  // كم كوب يحق لكل موظف في اليوم
+  dailyLimit      Int             @default(1)
+  // سعر الكوب على الشركة (للفاتورة)
+  cupPriceHalalas Int
+  status          String          @default("active") // active | paused
+  createdAt       DateTime        @default(now())
+  items           CompanyItem[]
+  employees       Employee[]
+  invoices        CompanyInvoice[]
+
+  @@index([cafeId])
+}
+
+model CompanyItem {
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, menuItemId])
+}
+
+model Employee {
+  id           String               @id @default(cuid())
+  companyId    String
+  company      Company              @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name         String
+  phone        String
+  active       Boolean              @default(true)
+  lastRedeemAt DateTime?
+  createdAt    DateTime             @default(now())
+  redemptions  EmployeeRedemption[]
+
+  @@unique([companyId, phone])
+  @@index([phone])
+}
+
+model EmployeeRedemption {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  staffId    String?
+  staff      Staff?   @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+}
+
+model CompanyInvoice {
+  id            String   @id @default(cuid())
+  companyId     String
+  company       Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  // الشهر بصيغة 2026-12
+  period        String
+  amountHalalas Int
+  employees     Int
+  paidAt        DateTime @default(now())
+
+  @@unique([companyId, period])
 }

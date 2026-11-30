@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { currentCustomer } from "@/lib/auth";
 import { date, num, sar, time } from "@/lib/format";
 import { itemsText } from "@/lib/views";
+import { riyadhDayStart } from "@/lib/time";
 import type { SnapshotItem } from "@/lib/subscriptions";
 import LoginForm from "@/components/LoginForm";
 import LiveCode from "@/components/LiveCode";
@@ -26,6 +27,17 @@ export default async function MePage() {
     include: { cafe: true, redemptions: { orderBy: { createdAt: "desc" }, take: 8 } },
     orderBy: { startsAt: "desc" },
   });
+  const jobs = await db.employee.findMany({
+    where: { phone: customer.phone },
+    include: { company: { include: { cafe: true, items: { include: { menuItem: true } } } } },
+  });
+  const dayStart = riyadhDayStart();
+  const usedToday = await db.employeeRedemption.groupBy({
+    by: ["employeeId"],
+    where: { employeeId: { in: jobs.map((j) => j.id) }, createdAt: { gte: dayStart } },
+    _count: { _all: true },
+  });
+  const used = Object.fromEntries(usedToday.map((u) => [u.employeeId, u._count._all]));
 
   return (
     <main className="page narrow">
@@ -33,7 +45,32 @@ export default async function MePage() {
         <h1 style={{ fontSize: "1.3rem" }}>أهلًا {customer.name || "فيك"}</h1>
         <LogoutButton kind="customer" />
       </div>
-      {!subs.length && (
+      {jobs.map((j) => {
+        const c = j.company;
+        const off = !j.active || c.status !== "active" || c.cafe.status !== "approved";
+        const left = Math.max(0, c.dailyLimit - (used[j.id] ?? 0));
+        const items = c.items.map((i) => i.menuItem).sort((x, y) => x.sort - y.sort);
+        return (
+          <section key={j.id} className="stack">
+            <LiveCode
+              kind="employee"
+              subscriptionId={j.id}
+              cafeName={c.cafe.name}
+              title={c.name}
+              cups={c.dailyLimit}
+              initialLeft={left}
+              disabled={off}
+              disabledText="قهوة الشركة موقوفة حاليًا. راجع مسؤول شركتك."
+            />
+            <div className="meta-rows">
+              <div><span className="muted">يشمل</span><b>{itemsText(items)}</b></div>
+              <div><span className="muted">الحد اليومي</span><b className="num">{num(c.dailyLimit)} كوب</b></div>
+              <div><span className="muted">الدفع</span><b>على الشركة</b></div>
+            </div>
+          </section>
+        );
+      })}
+      {!subs.length && !jobs.length && (
         <div className="card stack">
           <p className="muted">ما عندك اشتراك فعّال.</p>
           <Link className="btn" href="/">تصفح المقاهي</Link>
