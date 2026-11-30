@@ -8,7 +8,7 @@ async function main() {
   await db.cafe.deleteMany({ where: { slug: "almarkaz" } });
 
   const cafe = await db.cafe.create({
-    data: { slug: "almarkaz", name: "قهوة المِركاز", district: "العليا، الرياض" },
+    data: { slug: "almarkaz", name: "قهوة المِركاز", district: "العليا، الرياض", status: "approved", approvedAt: new Date() },
   });
 
   await db.staff.createMany({

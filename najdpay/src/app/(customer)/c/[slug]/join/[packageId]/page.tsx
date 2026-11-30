@@ -13,7 +13,7 @@ export default async function JoinPage({ params }: { params: { slug: string; pac
     where: { id: params.packageId },
     include: { cafe: true, items: { include: { menuItem: true } } },
   });
-  if (!pkg || pkg.cafe.slug !== params.slug || !pkg.active) notFound();
+  if (!pkg || pkg.cafe.slug !== params.slug || !pkg.active || pkg.cafe.status !== "approved") notFound();
   const customer = await currentCustomer();
   const items = pkg.items.map((i) => i.menuItem).sort((a, b) => a.sort - b.sort);
 

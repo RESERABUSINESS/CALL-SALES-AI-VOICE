@@ -16,7 +16,7 @@ export default async function MenuPage() {
   ]);
 
   return (
-    <StaffShell cafeName={staff.cafe.name} staffName={staff.name} role={staff.role} current="menu">
+    <StaffShell cafeName={staff.cafe.name} cafeStatus={staff.cafe.status} staffName={staff.name} role={staff.role} current="menu">
       <p className="muted small">
         رابط صفحة الاشتراك لعملائك: <b dir="ltr">/c/{staff.cafe.slug}</b>. أي تعديل هنا يطبق على الاشتراكات الجديدة، والاشتراكات المدفوعة تبقى على ما اشتراها العميل.
       </p>

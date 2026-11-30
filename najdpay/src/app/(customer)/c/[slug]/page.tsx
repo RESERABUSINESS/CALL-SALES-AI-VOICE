@@ -19,6 +19,23 @@ export default async function CafePage({ params }: { params: { slug: string } })
     },
   });
   if (!cafe) notFound();
+  if (cafe.status !== "approved") {
+    return (
+      <main className="page narrow">
+        <div className="cafe-head">
+          <div className="cafe-logo">{cafe.name.replace(/^قهوة\s+/, "").slice(0, 1)}</div>
+          <div>
+            <h1 style={{ fontSize: "1.3rem" }}>{cafe.name}</h1>
+            {cafe.district && <p className="muted small">{cafe.district}</p>}
+          </div>
+        </div>
+        <div className="auth-card center">
+          <h2 style={{ fontSize: "1.2rem" }}>قريبًا</h2>
+          <p className="muted">المقهى يجهّز باقاته، وبتقدر تشترك فيه قريب.</p>
+        </div>
+      </main>
+    );
+  }
 
   const customer = await currentCustomer();
   const active = customer

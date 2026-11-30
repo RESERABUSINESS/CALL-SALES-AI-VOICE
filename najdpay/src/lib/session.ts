@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { env } from "./env";
 import { hmac, safeEqual } from "./crypto";
 
-type Kind = "customer" | "staff";
-const NAME: Record<Kind, string> = { customer: "np_c", staff: "np_s" };
-const TTL_DAYS: Record<Kind, number> = { customer: 60, staff: 14 };
+type Kind = "customer" | "staff" | "admin";
+const NAME: Record<Kind, string> = { customer: "np_c", staff: "np_s", admin: "np_a" };
+const TTL_DAYS: Record<Kind, number> = { customer: 60, staff: 14, admin: 1 };
 
 export function encodeSession(secret: string, id: string, expMs: number): string {
   const body = Buffer.from(JSON.stringify({ id, exp: expMs })).toString("base64url");

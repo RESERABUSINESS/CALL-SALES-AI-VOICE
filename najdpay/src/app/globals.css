@@ -299,3 +299,15 @@ thead th { border-top: 0; color: var(--muted); font-weight: 500; font-size: .84r
   .pe-preview { position: static; }
 }
 @media (max-width: 520px) { .pe-grid { grid-template-columns: 1fr 1fr; } .otp input { width: 50px; height: 58px; } }
+
+.status-note { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--saffron-soft); border: 1px solid var(--saffron); }
+.status-note b { color: var(--saffron); }
+.status-note.bad { background: var(--bad-soft); border-color: var(--bad); }
+.status-note.bad b { color: var(--bad); }
+
+/* ---------- لوحة المشرف ---------- */
+.admin-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.admin-row:first-child { border-top: 0; }
+.admin-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.admin-actions input { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); width: 180px; }
+@media (max-width: 760px) { .admin-row { grid-template-columns: 1fr; } .admin-actions { justify-content: flex-start; } }

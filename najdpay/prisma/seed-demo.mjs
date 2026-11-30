@@ -17,7 +17,7 @@ async function main() {
     console.log("seed-demo: DEMO_OWNER_PIN و DEMO_BARISTA_PIN لازم تكون أرقام ٤ إلى ٨. ما انضاف المقهى.");
     return;
   }
-  const cafe = await db.cafe.create({ data: { slug: "almarkaz", name: "قهوة المِركاز", district: "العليا، الرياض" } });
+  const cafe = await db.cafe.create({ data: { slug: "almarkaz", name: "قهوة المِركاز", district: "العليا، الرياض", status: "approved", approvedAt: new Date() } });
   await db.staff.createMany({
     data: [
       { cafeId: cafe.id, name: "صاحب المقهى", phone: "0500000001", role: "owner", pinHash: hashPin(ownerPin) },

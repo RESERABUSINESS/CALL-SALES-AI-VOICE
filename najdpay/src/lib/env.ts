@@ -20,5 +20,10 @@ export const env = {
   // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
   demoMode: process.env.DEMO_MODE === "1",
   otpDevEcho: (!isProd || process.env.DEMO_MODE === "1") && process.env.OTP_DEV_ECHO === "1",
+  // كلمة مرور لوحة المشرف (٢٠ حرف أو أكثر). بدونها لوحة المشرف مقفلة.
+  adminPassword: (): string | null => {
+    const v = process.env.ADMIN_PASSWORD;
+    return v && v.length >= 20 ? v : null;
+  },
   appUrl: process.env.APP_URL ?? "http://localhost:3000",
 };

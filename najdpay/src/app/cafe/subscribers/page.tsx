@@ -18,7 +18,7 @@ export default async function Subscribers() {
   const now = new Date();
 
   return (
-    <StaffShell cafeName={staff.cafe.name} staffName={staff.name} role={staff.role} current="subs">
+    <StaffShell cafeName={staff.cafe.name} cafeStatus={staff.cafe.status} staffName={staff.name} role={staff.role} current="subs">
       <div className="table-wrap">
         <table>
           <thead><tr><th>الاسم</th><th>الجوال</th><th>الباقة</th><th>المتبقي</th><th>ينتهي</th><th>الحالة</th></tr></thead>

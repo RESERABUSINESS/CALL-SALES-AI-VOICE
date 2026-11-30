@@ -15,12 +15,14 @@ run("subscription flow on the database", () => {
   let staffId = "";
   let packageId = "";
   let customerId = "";
+  let pendingCafeId = "";
 
   beforeAll(async () => {
     await db.cafe.deleteMany({ where: { slug: { in: ["t-cafe", "t-other"] } } });
     await db.customer.deleteMany({ where: { phone: "0599999999" } });
-    const cafe = await db.cafe.create({ data: { slug: "t-cafe", name: "مقهى اختبار" } });
+    const cafe = await db.cafe.create({ data: { slug: "t-cafe", name: "مقهى اختبار", status: "approved" } });
     const other = await db.cafe.create({ data: { slug: "t-other", name: "مقهى ثاني" } });
+    pendingCafeId = other.id;
     cafeId = cafe.id;
     otherCafeId = other.id;
     staffId = (await db.staff.create({ data: { cafeId, name: "ب", phone: "0500000009", role: "barista", pinHash: "x" } })).id;
@@ -37,6 +39,16 @@ run("subscription flow on the database", () => {
     await db.cafe.deleteMany({ where: { slug: { in: ["t-cafe", "t-other"] } } });
     await db.customer.deleteMany({ where: { phone: "0599999999" } });
     await db.$disconnect();
+  });
+
+  it("refuses checkout at a cafe that is not approved yet", async () => {
+    const item = await db.menuItem.create({ data: { cafeId: pendingCafeId, name: "لاتيه", priceHalalas: 1700 } });
+    const pkg = await db.package.create({
+      data: { cafeId: pendingCafeId, title: "تجربة", cups: 5, priceHalalas: 5000, normalCupHalalas: 1700, items: { create: [{ menuItemId: item.id }] } },
+    });
+    const r = await startCheckout(customerId, pkg.id);
+    expect(r.ok).toBe(false);
+    expect(await db.subscription.count({ where: { cafeId: pendingCafeId } })).toBe(0);
   });
 
   it("activates only after payment, once, and blocks a second purchase", async () => {

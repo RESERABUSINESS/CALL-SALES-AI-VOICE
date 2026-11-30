@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CustomerHome() {
   const cafes = await db.cafe.findMany({
-    where: { packages: { some: { active: true } } },
+    where: { status: "approved", packages: { some: { active: true } } },
     orderBy: { name: "asc" },
     include: { _count: { select: { packages: { where: { active: true } } } } },
     take: 100,

@@ -2,9 +2,9 @@ import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 import ThemeToggle from "./ThemeToggle";
 
-type Props = { cafeName: string; staffName: string; role: string; current: "scan" | "subs" | "menu"; children: React.ReactNode };
+type Props = { cafeName: string; cafeStatus: string; staffName: string; role: string; current: "scan" | "subs" | "menu"; children: React.ReactNode };
 
-export default function StaffShell({ cafeName, staffName, role, current, children }: Props) {
+export default function StaffShell({ cafeName, cafeStatus, staffName, role, current, children }: Props) {
   const links = [
     { key: "scan", href: "/cafe", label: "الماسح واليوم" },
     { key: "subs", href: "/cafe/subscribers", label: "المشتركين" },
@@ -33,7 +33,21 @@ export default function StaffShell({ cafeName, staffName, role, current, childre
           </div>
         </div>
       </aside>
-      <main className="cafe-content page" style={{ maxWidth: 1080, margin: 0 }}>{children}</main>
+      <main className="cafe-content page" style={{ maxWidth: 1080, margin: 0 }}>
+        {cafeStatus === "pending" && (
+          <div className="status-note">
+            <b>حسابك قيد المراجعة</b>
+            <span>جهّز قائمتك وباقاتك براحتك. بعد اعتماد المقهى وربط حساب الدفع، تظهر صفحتك للعملاء ويبدأ الاشتراك.</span>
+          </div>
+        )}
+        {cafeStatus === "suspended" && (
+          <div className="status-note bad">
+            <b>المقهى موقوف مؤقتًا</b>
+            <span>صفحتك مخفية عن العملاء ولا تستقبل اشتراكات جديدة. تواصل مع فريق نجد باي.</span>
+          </div>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

@@ -15,6 +15,11 @@ model Cafe {
   slug          String         @unique
   name          String
   district      String?
+  // pending = بانتظار الاعتماد، approved = معتمد وظاهر للعملاء، suspended = موقوف
+  status        String         @default("pending")
+  approvedAt    DateTime?
+  // رقم حساب التاجر في بوابة الدفع، يعبّيه المشرف وقت الاعتماد
+  paymentAccount String?
   createdAt     DateTime       @default(now())
   staff         Staff[]
   menu          MenuItem[]
