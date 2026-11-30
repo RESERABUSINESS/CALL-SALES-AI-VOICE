@@ -17,6 +17,8 @@ export const env = {
   paymentsProvider: (process.env.PAYMENTS_PROVIDER ?? "mock") as "mock" | "moyasar",
   // console = يطبع الرمز في سجل الخادم، ولو OTP_DEV_ECHO=1 يرجّعه للواجهة (للتطوير فقط)
   smsProvider: (process.env.SMS_PROVIDER ?? "console") as "console",
-  otpDevEcho: !isProd && process.env.OTP_DEV_ECHO === "1",
+  // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
+  demoMode: process.env.DEMO_MODE === "1",
+  otpDevEcho: (!isProd || process.env.DEMO_MODE === "1") && process.env.OTP_DEV_ECHO === "1",
   appUrl: process.env.APP_URL ?? "http://localhost:3000",
 };
