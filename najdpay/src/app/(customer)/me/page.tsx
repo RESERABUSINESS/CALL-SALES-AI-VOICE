@@ -30,7 +30,7 @@ export default async function MePage() {
   return (
     <main className="page narrow">
       <div className="top">
-        <h1 style={{ fontSize: "1.3rem" }}>أهلًا {customer.name}</h1>
+        <h1 style={{ fontSize: "1.3rem" }}>أهلًا {customer.name || "فيك"}</h1>
         <LogoutButton kind="customer" />
       </div>
       {!subs.length && (

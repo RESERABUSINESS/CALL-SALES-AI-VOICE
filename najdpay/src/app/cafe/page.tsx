@@ -47,7 +47,7 @@ export default async function CafeHome() {
           <ul className="stack small" style={{ listStyle: "none", padding: 0, margin: 0, gap: 6 }}>
             {recent.map((r) => (
               <li key={r.id} className="row" style={{ justifyContent: "space-between" }}>
-                <span>{r.subscription.customer.name} · {r.subscription.title}</span>
+                <span>{r.subscription.customer.name || "عميل"} · {r.subscription.title}</span>
                 <span className="muted">{time(r.createdAt)}</span>
               </li>
             ))}

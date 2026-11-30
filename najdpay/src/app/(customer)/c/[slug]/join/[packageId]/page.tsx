@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentCustomer } from "@/lib/auth";
-import { num, sar } from "@/lib/format";
-import { itemsText, RULES } from "@/lib/views";
+import { sar } from "@/lib/format";
+import PackageView from "@/components/PackageView";
 import JoinFlow from "@/components/JoinFlow";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +20,8 @@ export default async function JoinPage({ params }: { params: { slug: string; pac
   return (
     <main className="page narrow">
       <Link className="small" href={`/c/${pkg.cafe.slug}`} style={{ fontWeight: 700, textDecoration: "none" }}>→ رجوع للباقات</Link>
-      <div className="card stack">
-        <div className="muted small">{pkg.cafe.name}</div>
-        <h1 style={{ fontSize: "1.25rem" }}>{pkg.title} · {num(pkg.cups)} كوب</h1>
-        <p><b className="num">{sar(pkg.priceHalalas)}</b> شهريًا · تقدر توقف التجديد أي وقت</p>
-        <p className="small"><b>يشمل: </b>{itemsText(items)}</p>
-        <p className="muted small">{RULES}</p>
-      </div>
+      <p className="muted small">{pkg.cafe.name}</p>
+      <PackageView title={pkg.title} cups={pkg.cups} priceHalalas={pkg.priceHalalas} normalCupHalalas={pkg.normalCupHalalas} items={items} />
       <JoinFlow packageId={pkg.id} amount={sar(pkg.priceHalalas)} customerName={customer?.name ?? null} />
     </main>
   );

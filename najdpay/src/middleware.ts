@@ -14,7 +14,7 @@ export function middleware(req: NextRequest) {
 
   if (host === cafeHost) {
     if (pathname === "/") return NextResponse.rewrite(new URL("/cafe", req.url));
-    const shared = pathname.startsWith("/api/staff") || isCafePath || pathname === "/cafe.webmanifest" || pathname === "/icon-cafe.svg";
+    const shared = pathname.startsWith("/api/staff") || pathname === "/api/auth/otp/send" || isCafePath || pathname === "/cafe.webmanifest" || pathname === "/icon-cafe.svg";
     if (!shared) return NextResponse.redirect(new URL("/cafe", req.url));
     return NextResponse.next();
   }

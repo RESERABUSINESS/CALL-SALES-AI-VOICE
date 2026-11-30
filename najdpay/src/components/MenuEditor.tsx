@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call } from "./post";
+import PackageView from "./PackageView";
 
 type MenuItem = { id: string; name: string; price: number; surcharge: number; custom: boolean };
 type Pkg = { id: string; title: string; cups: number; price: number; normal: number; active: boolean; itemIds: string[] };
@@ -112,58 +113,87 @@ export default function MenuEditor({ menu, packages }: { menu: MenuItem[]; packa
 }
 
 function PackageCard({ pkg, menu, onDone }: { pkg: Pkg; menu: MenuItem[]; onDone: (msg: string) => void }) {
-  const [f, setF] = useState({ title: pkg.title, cups: String(pkg.cups), price: String(pkg.price), normal: String(pkg.normal), active: pkg.active, itemIds: pkg.itemIds });
+  const initial = { title: pkg.title, cups: String(pkg.cups), price: String(pkg.price), normal: String(pkg.normal), active: pkg.active, itemIds: pkg.itemIds };
+  const [f, setF] = useState(initial);
+  const [saved, setSaved] = useState(initial);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const per = +f.price / Math.max(1, +f.cups);
-  const save = Math.max(0, Math.round((1 - per / Math.max(0.01, +f.normal)) * 100));
+  const dirty = JSON.stringify(f) !== JSON.stringify(saved);
+  const chosen = menu.filter((m) => f.itemIds.includes(m.id));
+  const toH = (v: string) => Math.round((+v || 0) * 100);
+
+  async function save() {
+    setErr("");
+    if (f.active && !f.itemIds.length) return setErr("اختر مشروب واحد على الأقل قبل ما تفعّل الباقة.");
+    setBusy(true);
+    const r = await call(`/api/staff/packages/${pkg.id}`, "PATCH", { title: f.title, cups: +f.cups, price: +f.price, normal: +f.normal, active: f.active, itemIds: f.itemIds });
+    setBusy(false);
+    if (!r.ok) return setErr(r.error ?? "تعذر الحفظ.");
+    setSaved(f);
+    onDone("انحفظت الباقة، والعميل يشوفها الحين بهذا الشكل");
+  }
 
   return (
-    <div className="card stack">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h3 style={{ fontSize: "1rem" }}>باقة {pkg.title}</h3>
-        <label className="row small" style={{ gap: 8 }}>
-          <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} style={{ accentColor: "var(--accent)", width: 20, height: 20 }} />
-          {f.active ? "ظاهرة للعملاء" : "متوقفة"}
-        </label>
-      </div>
-      <div className="grid4">
-        <div className="field"><label htmlFor={`t-${pkg.id}`}>الاسم</label><input id={`t-${pkg.id}`} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
-        <div className="field"><label htmlFor={`c-${pkg.id}`}>عدد الأكواب</label><input id={`c-${pkg.id}`} type="number" value={f.cups} onChange={(e) => setF({ ...f, cups: e.target.value })} /></div>
-        <div className="field"><label htmlFor={`p-${pkg.id}`}>سعر الباقة</label><input id={`p-${pkg.id}`} type="number" step="0.5" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></div>
-        <div className="field"><label htmlFor={`n-${pkg.id}`}>سعر الكوب العادي</label><input id={`n-${pkg.id}`} type="number" step="0.5" value={f.normal} onChange={(e) => setF({ ...f, normal: e.target.value })} /></div>
-      </div>
-      <fieldset style={{ border: 0, padding: 0, margin: 0 }} className="stack">
-        <legend style={{ fontWeight: 700, fontSize: ".92rem", marginBottom: 6 }}>المشروبات المشمولة</legend>
-        <div className="chips">
-          {menu.map((m) => (
-            <label key={m.id}>
-              <input
-                type="checkbox"
-                checked={f.itemIds.includes(m.id)}
-                onChange={(e) => setF({ ...f, itemIds: e.target.checked ? [...f.itemIds, m.id] : f.itemIds.filter((x) => x !== m.id) })}
-              />
-              {m.name}{m.surcharge > 0 ? ` (+${nf.format(m.surcharge)})` : ""}
-            </label>
-          ))}
+    <section className="card pe">
+      <div className="pe-form">
+        <div className="pe-head">
+          <h3 style={{ fontSize: "1.1rem" }}>باقة {f.title || "بدون اسم"}</h3>
+          <label className="switch-row">
+            <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />
+            {f.active ? "ظاهرة للعملاء" : "مخفية عن العملاء"}
+          </label>
         </div>
-      </fieldset>
-      <p className="muted small">الكوب بـ{nf.format(per)} ريال · العميل يوفّر {nf.format(save)}٪</p>
-      {err && <p className="err">{err}</p>}
-      <button
-        className="btn"
-        style={{ alignSelf: "flex-start" }}
-        disabled={busy}
-        onClick={async () => {
-          setErr(""); setBusy(true);
-          const r = await call(`/api/staff/packages/${pkg.id}`, "PATCH", { title: f.title, cups: +f.cups, price: +f.price, normal: +f.normal, active: f.active, itemIds: f.itemIds });
-          setBusy(false);
-          if (!r.ok) return setErr(r.error ?? "تعذر الحفظ.");
-          onDone("انحفظت الباقة");
-        }}
-      >
-        احفظ الباقة
-      </button>
-    </div>
+
+        <div className="pe-sec">
+          <h4>١. الاسم والسعر</h4>
+          <div className="field"><label htmlFor={`t-${pkg.id}`}>اسم الباقة</label><input id={`t-${pkg.id}`} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثل: الكلاسيك" /></div>
+          <div className="pe-grid">
+            <div className="field"><label htmlFor={`c-${pkg.id}`}>عدد الأكواب</label><div className="unit"><input id={`c-${pkg.id}`} type="number" inputMode="numeric" value={f.cups} onChange={(e) => setF({ ...f, cups: e.target.value })} /><span>كوب</span></div></div>
+            <div className="field"><label htmlFor={`p-${pkg.id}`}>سعر الباقة بالشهر</label><div className="unit"><input id={`p-${pkg.id}`} type="number" step="0.5" inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /><span>ريال</span></div></div>
+            <div className="field"><label htmlFor={`n-${pkg.id}`}>سعر الكوب بدون اشتراك</label><div className="unit"><input id={`n-${pkg.id}`} type="number" step="0.5" inputMode="decimal" value={f.normal} onChange={(e) => setF({ ...f, normal: e.target.value })} /><span>ريال</span></div></div>
+          </div>
+          <p>سعر الكوب بدون اشتراك نستخدمه بس عشان نوضح للعميل كم يوفّر.</p>
+        </div>
+
+        <div className="pe-sec">
+          <h4>٢. المشروبات المشمولة <span className="muted small">({nf.format(chosen.length)} مختارة)</span></h4>
+          <p>العميل يختار واحد منها مع كل كوب. المشروب اللي عليه فرق يدفع العميل الفرق عند الكاشير.</p>
+          <div className="drink-pick">
+            {menu.map((m) => (
+              <label key={m.id}>
+                <span>
+                  {m.name}
+                  {m.surcharge > 0 && <small> +{nf.format(m.surcharge)}</small>}
+                </span>
+                <input
+                  type="checkbox"
+                  checked={f.itemIds.includes(m.id)}
+                  onChange={(e) => setF({ ...f, itemIds: e.target.checked ? [...f.itemIds, m.id] : f.itemIds.filter((x) => x !== m.id) })}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {err && <p className="err" role="alert">{err}</p>}
+        <div className="pe-bar">
+          <button className="btn" disabled={busy || !dirty} onClick={save}>{busy ? "جاري الحفظ…" : "احفظ الباقة"}</button>
+          {dirty ? <span className="dirty">فيه تعديلات ما انحفظت</span> : <span className="muted small">كل شي محفوظ</span>}
+          {dirty && <button className="link-btn" onClick={() => { setF(saved); setErr(""); }}>تراجع</button>}
+        </div>
+      </div>
+
+      <div className="pe-preview">
+        <p>كذا يشوفها العميل</p>
+        <PackageView
+          title={f.title || "بدون اسم"}
+          cups={Math.max(0, Math.round(+f.cups || 0))}
+          priceHalalas={toH(f.price)}
+          normalCupHalalas={toH(f.normal)}
+          items={chosen.map((m) => ({ name: m.name, surchargeHalalas: Math.round(m.surcharge * 100) }))}
+          action={<button className="btn btn-block" disabled>{f.active ? "اشترك في هذي الباقة" : "الباقة مخفية"}</button>}
+        />
+      </div>
+    </section>
   );
 }

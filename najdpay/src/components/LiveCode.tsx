@@ -66,7 +66,7 @@ export default function LiveCode({ subscriptionId, cafeName, title, cups, initia
           {img ? <img src={img} alt="رمز الاشتراك" /> : <div style={{ width: 220, height: 220 }} />}
           <div className="timer"><i style={{ transform: `scaleX(${secs / 30})` }} /></div>
           <span className="qr-note">اعرضه للباريستا · يتجدد خلال <b className="num">{nf.format(secs)}</b> ثانية</span>
-          {err && <span className="qr-note" style={{ color: "#b3402f" }}>{err}</span>}
+          {err && <span className="qr-note" style={{ color: "#b42318" }}>{err}</span>}
         </div>
       )}
       {flash && <div className="flash" role="status"><span>تم صرف كوب ✓</span><span style={{ fontSize: ".95rem" }}>باقي {nf.format(left)} كوب</span></div>}

@@ -28,7 +28,7 @@ export default async function Subscribers() {
               const st = expired ? ["off", "منتهي"] : !s.autoRenew ? ["off", "ما يتجدد"] : s.cupsLeft <= 3 ? ["low", "قارب يخلص"] : ["ok", "نشط"];
               return (
                 <tr key={s.id}>
-                  <td>{s.customer.name}</td>
+                  <td>{s.customer.name || "عميل"}</td>
                   <td dir="ltr" style={{ textAlign: "right" }}>{staff.role === "owner" ? s.customer.phone : `${s.customer.phone.slice(0, 3)}•••${s.customer.phone.slice(-2)}`}</td>
                   <td>{s.title} · {num(s.cups)}</td>
                   <td className="num">{num(s.cupsLeft)} كوب</td>

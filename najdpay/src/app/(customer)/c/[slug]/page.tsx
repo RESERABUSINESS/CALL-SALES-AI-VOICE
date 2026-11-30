@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { currentCustomer } from "@/lib/auth";
-import { num, sar, savingPercent } from "@/lib/format";
-import { itemsText, RULES } from "@/lib/views";
+import { num, savingPercent } from "@/lib/format";
+import PackageView from "@/components/PackageView";
 
 export const dynamic = "force-dynamic";
 
@@ -40,38 +40,38 @@ export default async function CafePage({ params }: { params: { slug: string } })
           {cafe.district && <p className="muted small">{cafe.district}</p>}
         </div>
       </div>
-      <p className="muted small">اشترك وادفع مرة وحدة بالشهر، ووفّر على قهوتك اليومية.</p>
+      <p className="muted small">اختر باقتك، وادفع مرة وحدة بالشهر، واعرض الرمز عند الكاونتر.</p>
 
       {active && (
-        <div className="card row" style={{ justifyContent: "space-between" }}>
-          <span>عندك اشتراك فعّال: باقي <b className="num">{num(active.cupsLeft)}</b> كوب</span>
+        <div className="active-banner">
+          <div>
+            <b>عندك اشتراك فعّال هنا</b>
+            <p className="small">باقي <b className="num">{num(active.cupsLeft)}</b> كوب. تقدر تشترك من جديد لما يخلص.</p>
+          </div>
           <Link className="btn btn-sm" href="/me">اعرض الرمز</Link>
         </div>
       )}
 
-      <div className="stack">
+      <div className="stack" style={{ gap: 14 }}>
         {pkgs.map((p) => {
           const items = p.items.map((i) => i.menuItem).sort((a, b) => a.sort - b.sort);
-          const save = savingPercent(p.priceHalalas, p.cups, p.normalCupHalalas);
+          const isCurrent = !!active && active.packageId === p.id;
           return (
-            <div key={p.id} className={`pkg${p === best && pkgs.length > 1 ? " best" : ""}`}>
-              <h2 style={{ fontSize: "1.1rem" }}>
-                {p.title} · {num(p.cups)} كوب
-                {p === best && pkgs.length > 1 && <span className="tag">الأوفر</span>}
-              </h2>
-              <div className="price num">{sar(p.priceHalalas)}</div>
-              <div className="muted small">الكوب بـ{sar(Math.round(p.priceHalalas / p.cups))} بدل {sar(p.normalCupHalalas)}</div>
-              <div className="save">{save > 0 ? `توفّر ${num(save)}٪` : ""}</div>
-              <div className="incl full"><b>يشمل: </b>{itemsText(items)}</div>
-              <div className="muted small full">{RULES}</div>
-              <div className="full" style={{ marginTop: 6 }}>
-                {active ? (
-                  <button className="btn btn-block" disabled>عندك اشتراك فعّال</button>
-                ) : (
-                  <Link className="btn btn-block" href={`/c/${cafe.slug}/join/${p.id}`}>اشترك</Link>
-                )}
-              </div>
-            </div>
+            <PackageView
+              key={p.id}
+              title={p.title}
+              cups={p.cups}
+              priceHalalas={p.priceHalalas}
+              normalCupHalalas={p.normalCupHalalas}
+              items={items}
+              best={p === best && pkgs.length > 1}
+              current={isCurrent}
+              action={
+                active ? null : (
+                  <Link className="btn btn-block" href={`/c/${cafe.slug}/join/${p.id}`}>اشترك في هذي الباقة</Link>
+                )
+              }
+            />
           );
         })}
         {!pkgs.length && <p className="muted">المقهى ما فعّل أي باقة حاليًا.</p>}

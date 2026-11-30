@@ -90,7 +90,7 @@ export async function redeem(staff: { id: string; cafeId: string }, payload: str
 
   const decision = decideRedeem({ staffCafeId: staff.cafeId, sub, now });
   if (!decision.ok) {
-    return { ok: false, reason: decision.reason, customerName: sub.customer.name, waitSeconds: "waitSeconds" in decision ? decision.waitSeconds : undefined };
+    return { ok: false, reason: decision.reason, customerName: sub.customer.name || "عميل", waitSeconds: "waitSeconds" in decision ? decision.waitSeconds : undefined };
   }
 
   // تحديث مشروط في جملة وحدة: لو جهازين مسحوا بنفس اللحظة، واحد بس ينجح
@@ -109,11 +109,11 @@ export async function redeem(staff: { id: string; cafeId: string }, payload: str
     await tx.redemption.create({ data: { subscriptionId: sub.id, staffId: staff.id, createdAt: now } });
     return tx.subscription.findUniqueOrThrow({ where: { id: sub.id } });
   });
-  if (!done) return { ok: false, reason: "race", customerName: sub.customer.name };
+  if (!done) return { ok: false, reason: "race", customerName: sub.customer.name || "عميل" };
 
   return {
     ok: true,
-    customerName: sub.customer.name,
+    customerName: sub.customer.name || "عميل",
     title: done.title,
     cups: done.cups,
     cupsLeft: done.cupsLeft,
