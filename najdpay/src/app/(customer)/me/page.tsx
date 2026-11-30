@@ -4,6 +4,7 @@ import { currentCustomer } from "@/lib/auth";
 import { date, num, sar, time } from "@/lib/format";
 import { itemsText } from "@/lib/views";
 import { riyadhDayStart } from "@/lib/time";
+import { reconcileCustomer } from "@/lib/subscriptions";
 import type { SnapshotItem } from "@/lib/subscriptions";
 import LoginForm from "@/components/LoginForm";
 import LiveCode from "@/components/LiveCode";
@@ -22,6 +23,8 @@ export default async function MePage() {
     );
   }
 
+  // دفعات معلقة مع البوابة (مثلًا العميل قفل الصفحة قبل الرجوع): نتأكد منها أول
+  await reconcileCustomer(customer.id);
   const subs = await db.subscription.findMany({
     where: { customerId: customer.id, status: "active" },
     include: { cafe: true, redemptions: { orderBy: { createdAt: "desc" }, take: 8 } },

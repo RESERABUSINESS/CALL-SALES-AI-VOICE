@@ -20,6 +20,8 @@ model Cafe {
   approvedAt    DateTime?
   // رقم حساب التاجر في بوابة الدفع، يعبّيه المشرف وقت الاعتماد
   paymentAccount String?
+  // مفتاح بوابة الدفع السري للمقهى (مشفّر). الفلوس تنزل في حساب المقهى نفسه
+  paymentKeyEnc  String?
   createdAt     DateTime       @default(now())
   staff         Staff[]
   companies     Company[]

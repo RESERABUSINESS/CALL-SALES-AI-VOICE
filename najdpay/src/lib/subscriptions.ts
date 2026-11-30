@@ -4,6 +4,8 @@ import { env } from "./env";
 import { checkCode } from "./code";
 import { decideRedeem, COOLDOWN_MS } from "./rules";
 import { EMP_PREFIX, redeemEmployee, type EmployeeRedeemResult } from "./companies";
+import { createInvoice, fetchInvoice, isPaidInFull } from "./moyasar";
+import { open } from "./vault";
 
 export const PERIOD_DAYS = 30;
 
@@ -21,6 +23,13 @@ export async function startCheckout(customerId: string, packageId: string) {
     where: { customerId, cafeId: pkg.cafeId, status: "active", endsAt: { gt: new Date() }, cupsLeft: { gt: 0 } },
   });
   if (active) return { ok: false as const, error: "عندك اشتراك فعّال في هذا المقهى. تقدر تشترك من جديد لما يخلص." };
+
+  // بوابة حقيقية: لازم المقهى يكون رابط حساب الدفع الخاص فيه
+  let cafeKey: string | null = null;
+  if (env.paymentsProvider === "moyasar") {
+    cafeKey = pkg.cafe.paymentKeyEnc ? open(env.paymentKeysSecret(), pkg.cafe.paymentKeyEnc) : null;
+    if (!cafeKey) return { ok: false as const, error: "المقهى لسا ما ربط حساب الدفع. جرّب لاحقًا." };
+  }
 
   const snapshot: SnapshotItem[] = pkg.items
     .map((i) => i.menuItem)
@@ -45,8 +54,57 @@ export async function startCheckout(customerId: string, packageId: string) {
   const payment = sub.payments[0];
 
   if (env.paymentsProvider === "mock") return { ok: true as const, redirect: `/pay/mock/${payment.id}` };
-  // بوابة ميسر: إنشاء فاتورة وتحويل العميل لصفحتها. تتفعّل لما يجهز حساب التاجر.
-  return { ok: false as const, error: "بوابة الدفع غير مفعّلة بعد." };
+
+  // ميسر: فاتورة على حساب المقهى، والعميل يرجع لصفحة التأكيد عندنا بعد الدفع
+  try {
+    const inv = await createInvoice(cafeKey!, {
+      amountHalalas: pkg.priceHalalas,
+      description: `${pkg.cafe.name} · باقة ${pkg.title} · ${pkg.cups} كوب`,
+      returnUrl: `${env.appUrl.replace(/\/$/, "")}/pay/return/${payment.id}`,
+      paymentId: payment.id,
+    });
+    await db.payment.update({ where: { id: payment.id }, data: { providerRef: inv.id } });
+    return { ok: true as const, redirect: inv.url! };
+  } catch (e) {
+    console.error("moyasar invoice failed", e);
+    await db.payment.update({ where: { id: payment.id }, data: { status: "failed" } });
+    await db.subscription.update({ where: { id: sub.id }, data: { status: "cancelled" } });
+    return { ok: false as const, error: "تعذر فتح صفحة الدفع. جرّب بعد شوي." };
+  }
+}
+
+// نسأل البوابة نفسها عن حالة الفاتورة قبل ما نفعّل أي اشتراك. ما نعتمد على رابط الرجوع.
+export async function confirmPayment(paymentId: string): Promise<"paid" | "pending" | "failed"> {
+  const payment = await db.payment.findUnique({ where: { id: paymentId }, include: { subscription: { include: { cafe: true } } } });
+  if (!payment) return "failed";
+  if (payment.status !== "pending") return payment.status === "paid" ? "paid" : "failed";
+  if (payment.provider !== "moyasar" || !payment.providerRef) return "pending";
+  const enc = payment.subscription.cafe.paymentKeyEnc;
+  const key = enc ? open(env.paymentKeysSecret(), enc) : null;
+  if (!key) return "pending";
+  const inv = await fetchInvoice(key, payment.providerRef);
+  if (isPaidInFull(inv, payment.amountHalalas)) {
+    await markPaymentPaid(payment.id);
+    return "paid";
+  }
+  if (["failed", "expired", "canceled", "cancelled", "voided"].includes(inv.status)) {
+    await markPaymentFailed(payment.id);
+    return "failed";
+  }
+  return "pending";
+}
+
+// لو العميل قفل المتصفح قبل ما يرجع، نتأكد من دفعاته المعلقة لما يفتح اشتراكاته
+export async function reconcileCustomer(customerId: string) {
+  const since = new Date(Date.now() - 24 * 3600e3);
+  const pending = await db.payment.findMany({
+    where: { status: "pending", provider: "moyasar", createdAt: { gte: since }, subscription: { customerId } },
+    select: { id: true },
+    take: 5,
+  });
+  for (const p of pending) {
+    try { await confirmPayment(p.id); } catch (e) { console.error("reconcile failed", e); }
+  }
 }
 
 // تُستدعى من صفحة الدفع التجريبية الحين، ومن إشعار البوابة (webhook) لاحقًا.

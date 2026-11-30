@@ -1,3 +1,5 @@
+import type { SmsConfig } from "./sms";
+
 // إعدادات التشغيل. في الإنتاج لازم تكون الأسرار موجودة، وإلا يوقف التطبيق بدل ما يشتغل بأسرار ضعيفة.
 
 const isProd = process.env.NODE_ENV === "production";
@@ -15,8 +17,14 @@ export const env = {
   codeSecret: () => secret("CODE_SECRET"),
   // mock = صفحة دفع تجريبية، moyasar = بوابة ميسر (لسا ما تفعّلت)
   paymentsProvider: (process.env.PAYMENTS_PROVIDER ?? "mock") as "mock" | "moyasar",
-  // console = يطبع الرمز في سجل الخادم، ولو OTP_DEV_ECHO=1 يرجّعه للواجهة (للتطوير فقط)
-  smsProvider: (process.env.SMS_PROVIDER ?? "console") as "console",
+  // الرسائل: taqnyat لو فيه TAQNYAT_TOKEN و SMS_SENDER، وإلا تنطبع في سجل الخادم
+  smsConfig: (): SmsConfig => {
+    const token = process.env.TAQNYAT_TOKEN, sender = process.env.SMS_SENDER;
+    if (process.env.SMS_PROVIDER === "taqnyat" && token && sender) return { provider: "taqnyat", token, sender };
+    return { provider: "console" };
+  },
+  // المفتاح الرئيسي لتشفير مفاتيح الدفع الخاصة بالمقاهي
+  paymentKeysSecret: () => secret("PAYMENT_KEYS_SECRET"),
   // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
   demoMode: process.env.DEMO_MODE === "1",
   otpDevEcho: (!isProd || process.env.DEMO_MODE === "1") && process.env.OTP_DEV_ECHO === "1",
