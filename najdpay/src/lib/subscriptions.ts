@@ -1,0 +1,122 @@
+// عمليات الاشتراك: إنشاء طلب دفع، تفعيل بعد الدفع، وصرف كوب.
+import { db } from "./db";
+import { env } from "./env";
+import { checkCode } from "./code";
+import { decideRedeem, COOLDOWN_MS } from "./rules";
+
+export const PERIOD_DAYS = 30;
+
+export type SnapshotItem = { name: string; surchargeHalalas: number };
+
+export async function startCheckout(customerId: string, packageId: string) {
+  const pkg = await db.package.findUnique({
+    where: { id: packageId },
+    include: { items: { include: { menuItem: true } } },
+  });
+  if (!pkg || !pkg.active) return { ok: false as const, error: "الباقة غير متاحة." };
+  if (!pkg.items.length) return { ok: false as const, error: "الباقة ما فيها مشروبات." };
+  const active = await db.subscription.findFirst({
+    where: { customerId, cafeId: pkg.cafeId, status: "active", endsAt: { gt: new Date() }, cupsLeft: { gt: 0 } },
+  });
+  if (active) return { ok: false as const, error: "عندك اشتراك فعّال في هذا المقهى. تقدر تشترك من جديد لما يخلص." };
+
+  const snapshot: SnapshotItem[] = pkg.items
+    .map((i) => i.menuItem)
+    .sort((a, b) => a.sort - b.sort)
+    .map((m) => ({ name: m.name, surchargeHalalas: m.surchargeHalalas }));
+
+  const sub = await db.subscription.create({
+    data: {
+      cafeId: pkg.cafeId,
+      customerId,
+      packageId: pkg.id,
+      status: "pending",
+      title: pkg.title,
+      cups: pkg.cups,
+      cupsLeft: pkg.cups,
+      priceHalalas: pkg.priceHalalas,
+      itemsSnapshot: snapshot,
+      payments: { create: { amountHalalas: pkg.priceHalalas, provider: env.paymentsProvider, status: "pending" } },
+    },
+    include: { payments: true },
+  });
+  const payment = sub.payments[0];
+
+  if (env.paymentsProvider === "mock") return { ok: true as const, redirect: `/pay/mock/${payment.id}` };
+  // بوابة ميسر: إنشاء فاتورة وتحويل العميل لصفحتها. تتفعّل لما يجهز حساب التاجر.
+  return { ok: false as const, error: "بوابة الدفع غير مفعّلة بعد." };
+}
+
+// تُستدعى من صفحة الدفع التجريبية الحين، ومن إشعار البوابة (webhook) لاحقًا.
+export async function markPaymentPaid(paymentId: string, providerRef?: string) {
+  return db.$transaction(async (tx) => {
+    const res = await tx.payment.updateMany({
+      where: { id: paymentId, status: "pending" },
+      data: { status: "paid", paidAt: new Date(), providerRef },
+    });
+    if (res.count !== 1) return null; // مدفوع من قبل، أو غير موجود
+    const payment = await tx.payment.findUniqueOrThrow({ where: { id: paymentId } });
+    const now = new Date();
+    // اشتراك جديد يلغي أي اشتراك فعّال سابق لنفس العميل في نفس المقهى
+    const sub = await tx.subscription.findUniqueOrThrow({ where: { id: payment.subscriptionId } });
+    await tx.subscription.updateMany({
+      where: { customerId: sub.customerId, cafeId: sub.cafeId, status: "active", id: { not: sub.id } },
+      data: { status: "ended" },
+    });
+    return tx.subscription.update({
+      where: { id: sub.id },
+      data: { status: "active", startsAt: now, endsAt: new Date(now.getTime() + PERIOD_DAYS * 864e5) },
+    });
+  });
+}
+
+export async function markPaymentFailed(paymentId: string) {
+  await db.payment.updateMany({ where: { id: paymentId, status: "pending" }, data: { status: "failed" } });
+}
+
+export type RedeemResult =
+  | { ok: true; customerName: string; title: string; cupsLeft: number; cups: number; items: SnapshotItem[] }
+  | { ok: false; reason: string; waitSeconds?: number; customerName?: string };
+
+export async function redeem(staff: { id: string; cafeId: string }, payload: string, now = new Date()): Promise<RedeemResult> {
+  const code = checkCode(env.codeSecret(), payload, now.getTime());
+  if (!code.ok) return { ok: false, reason: code.reason };
+
+  const sub = await db.subscription.findUnique({
+    where: { id: code.subscriptionId },
+    include: { customer: true },
+  });
+  if (!sub) return { ok: false, reason: "not_found" };
+
+  const decision = decideRedeem({ staffCafeId: staff.cafeId, sub, now });
+  if (!decision.ok) {
+    return { ok: false, reason: decision.reason, customerName: sub.customer.name, waitSeconds: "waitSeconds" in decision ? decision.waitSeconds : undefined };
+  }
+
+  // تحديث مشروط في جملة وحدة: لو جهازين مسحوا بنفس اللحظة، واحد بس ينجح
+  const cutoff = new Date(now.getTime() - COOLDOWN_MS);
+  const done = await db.$transaction(async (tx) => {
+    const upd = await tx.subscription.updateMany({
+      where: {
+        id: sub.id,
+        status: "active",
+        cupsLeft: { gt: 0 },
+        OR: [{ lastRedeemAt: null }, { lastRedeemAt: { lte: cutoff } }],
+      },
+      data: { cupsLeft: { decrement: 1 }, lastRedeemAt: now },
+    });
+    if (upd.count !== 1) return null;
+    await tx.redemption.create({ data: { subscriptionId: sub.id, staffId: staff.id, createdAt: now } });
+    return tx.subscription.findUniqueOrThrow({ where: { id: sub.id } });
+  });
+  if (!done) return { ok: false, reason: "race", customerName: sub.customer.name };
+
+  return {
+    ok: true,
+    customerName: sub.customer.name,
+    title: done.title,
+    cups: done.cups,
+    cupsLeft: done.cupsLeft,
+    items: done.itemsSnapshot as SnapshotItem[],
+  };
+}

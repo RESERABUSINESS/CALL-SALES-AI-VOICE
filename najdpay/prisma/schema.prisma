@@ -1,0 +1,150 @@
+// نجد باي: اشتراكات القهوة للمقاهي
+// المبالغ كلها بالهللة (١ ريال = ١٠٠ هللة) عشان ما يصير خطأ كسور.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cafe {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  district      String?
+  createdAt     DateTime       @default(now())
+  staff         Staff[]
+  menu          MenuItem[]
+  packages      Package[]
+  subscriptions Subscription[]
+}
+
+model Staff {
+  id             String       @id @default(cuid())
+  cafeId         String
+  cafe           Cafe         @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String
+  role           String // owner | barista
+  pinHash        String
+  failedAttempts Int          @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime     @default(now())
+  redemptions    Redemption[]
+
+  @@unique([cafeId, phone])
+}
+
+model MenuItem {
+  id              String        @id @default(cuid())
+  cafeId          String
+  cafe            Cafe          @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  name            String
+  priceHalalas    Int
+  // فرق يدفعه المشترك عند الكاشير لو المشروب أغلى من الباقة
+  surchargeHalalas Int          @default(0)
+  custom          Boolean       @default(false)
+  sort            Int           @default(0)
+  createdAt       DateTime      @default(now())
+  packages        PackageItem[]
+
+  @@unique([cafeId, name])
+}
+
+model Package {
+  id               String         @id @default(cuid())
+  cafeId           String
+  cafe             Cafe           @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  title            String
+  cups             Int
+  priceHalalas     Int
+  // سعر الكوب العادي، عشان نحسب للعميل كم يوفّر
+  normalCupHalalas Int
+  active           Boolean        @default(true)
+  sort             Int            @default(0)
+  createdAt        DateTime       @default(now())
+  items            PackageItem[]
+  subscriptions    Subscription[]
+}
+
+model PackageItem {
+  packageId  String
+  package    Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  menuItemId String
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@id([packageId, menuItemId])
+}
+
+model Customer {
+  id            String         @id @default(cuid())
+  phone         String         @unique
+  name          String
+  createdAt     DateTime       @default(now())
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id           String       @id @default(cuid())
+  cafeId       String
+  cafe         Cafe         @relation(fields: [cafeId], references: [id], onDelete: Cascade)
+  customerId   String
+  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  packageId    String
+  package      Package      @relation(fields: [packageId], references: [id])
+  status       String // pending | active | ended | cancelled
+  title        String
+  cups         Int
+  cupsLeft     Int
+  priceHalalas Int
+  // نسخة من المشروبات المشمولة وقت الشراء، عشان تعديل الباقة لاحقًا ما يغيّر اشتراك مدفوع
+  itemsSnapshot Json
+  startsAt     DateTime?
+  endsAt       DateTime?
+  autoRenew    Boolean      @default(true)
+  lastRedeemAt DateTime?
+  createdAt    DateTime     @default(now())
+  redemptions  Redemption[]
+  payments     Payment[]
+
+  @@index([cafeId, status])
+  @@index([customerId])
+}
+
+model Redemption {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  staffId        String?
+  staff          Staff?       @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([subscriptionId, createdAt])
+}
+
+model Payment {
+  id             String       @id @default(cuid())
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  amountHalalas  Int
+  provider       String // mock | moyasar
+  status         String // pending | paid | failed
+  providerRef    String?
+  createdAt      DateTime     @default(now())
+  paidAt         DateTime?
+}
+
+model OtpCode {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt])
+}
