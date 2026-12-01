@@ -1,3 +1,4 @@
+import LegalLinks from "@/components/LegalLinks";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
 
@@ -22,6 +23,7 @@ export default function CafeAuthShell({ current, children }: { current: "login" 
             <ThemeToggle />
           </div>
           {children}
+          <LegalLinks />
         </div>
       </section>
     </div>

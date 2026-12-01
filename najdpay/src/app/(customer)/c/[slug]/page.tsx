@@ -1,3 +1,4 @@
+import LegalLinks from "@/components/LegalLinks";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -93,6 +94,7 @@ export default async function CafePage({ params }: { params: { slug: string } })
         })}
         {!pkgs.length && <p className="muted">المقهى ما فعّل أي باقة حاليًا.</p>}
       </div>
+      <LegalLinks />
     </main>
   );
 }

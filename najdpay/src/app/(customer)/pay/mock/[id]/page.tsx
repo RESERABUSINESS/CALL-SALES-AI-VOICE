@@ -8,7 +8,7 @@ import MockPay from "@/components/MockPay";
 export const dynamic = "force-dynamic";
 
 export default async function MockPayPage({ params }: { params: { id: string } }) {
-  if (env.paymentsProvider !== "mock") notFound();
+  if (env.paymentsProvider !== "mock" || !env.mockPayAllowed) notFound();
   const customer = await currentCustomer();
   const payment = await db.payment.findUnique({ where: { id: params.id }, include: { subscription: { include: { cafe: true } } } });
   if (!customer || !payment || payment.subscription.customerId !== customer.id) notFound();

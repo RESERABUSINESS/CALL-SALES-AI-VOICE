@@ -5,6 +5,7 @@ import { date, num } from "@/lib/format";
 import AdminCafeActions from "@/components/AdminCafeActions";
 import AdminLogout from "@/components/AdminLogout";
 import ThemeToggle from "@/components/ThemeToggle";
+import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,15 @@ export default async function AdminPage() {
   const order = ["pending", "approved", "suspended"];
   const sorted = [...cafes].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   const pending = cafes.filter((c) => c.status === "pending").length;
+  const withKey = cafes.filter((c) => c.status === "approved" && c.paymentKeyEnc).length;
+  const sms = env.smsConfig().provider === "taqnyat";
+  const pay = env.paymentsProvider === "streampay";
+  const ready: [boolean, string, string][] = [
+    [pay, "الدفع الحقيقي (ستريم باي)", pay ? "مفعّل" : "تجريبي: PAYMENTS_PROVIDER=streampay"],
+    [withKey > 0, "مقاهي رابطة ستريم باي", `${num(withKey)} مقهى معتمد`],
+    [sms, "رسائل رمز التحقق (تقنيات)", sms ? "مفعّلة" : "تنطبع في السجل بس: TAQNYAT_TOKEN و SMS_SENDER و SMS_PROVIDER=taqnyat"],
+    [!env.demoMode, "الوضع التجريبي", env.demoMode ? "شغّال: يطفى آخر شي بعد ما تجهز الرسائل والدفع" : "مطفي"],
+  ];
 
   return (
     <main className="page">
@@ -36,6 +46,15 @@ export default async function AdminPage() {
           <p className="muted small">{num(cafes.length)} مقهى · {num(pending)} بانتظار الاعتماد</p>
         </div>
         <div className="row"><ThemeToggle /><AdminLogout /></div>
+      </div>
+      <div className="card" style={{ marginBottom: 14 }}>
+        <h2 style={{ fontSize: "1.02rem", marginBottom: 8 }}>جاهزية الإطلاق</h2>
+        {ready.map(([ok, label, note]) => (
+          <div key={label} className="row small" style={{ justifyContent: "space-between", padding: "6px 0", borderTop: "1px solid var(--line)" }}>
+            <span>{ok ? "✅" : "⏳"} {label}</span>
+            <span className="muted">{note}</span>
+          </div>
+        ))}
       </div>
       <div className="card">
         {sorted.map((c) => {

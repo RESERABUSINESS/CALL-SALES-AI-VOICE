@@ -18,6 +18,7 @@ export async function startCheckout(customerId: string, packageId: string) {
   });
   if (!pkg || !pkg.active) return { ok: false as const, error: "الباقة غير متاحة." };
   if (pkg.cafe.status !== "approved") return { ok: false as const, error: "المقهى لسا ما بدأ يستقبل اشتراكات." };
+  if (env.paymentsProvider === "mock" && !env.mockPayAllowed) return { ok: false as const, error: "الدفع لسا ما تفعّل. جرّب قريب." };
   if (!pkg.items.length) return { ok: false as const, error: "الباقة ما فيها مشروبات." };
   const active = await db.subscription.findFirst({
     where: { customerId, cafeId: pkg.cafeId, status: "active", endsAt: { gt: new Date() }, cupsLeft: { gt: 0 } },

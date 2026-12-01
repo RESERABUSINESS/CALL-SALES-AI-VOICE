@@ -27,6 +27,8 @@ export const env = {
   paymentKeysSecret: () => secret("PAYMENT_KEYS_SECRET"),
   // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
   demoMode: process.env.DEMO_MODE === "1",
+  // الدفع الوهمي مسموح بس في التطوير أو النسخة التجريبية. في الإنتاج الحقيقي ينقفل حتى لو نسينا PAYMENTS_PROVIDER
+  mockPayAllowed: !isProd || process.env.DEMO_MODE === "1",
   otpDevEcho: (!isProd || process.env.DEMO_MODE === "1") && process.env.OTP_DEV_ECHO === "1",
   // كلمة مرور لوحة المشرف (٢٠ حرف أو أكثر). بدونها لوحة المشرف مقفلة.
   adminPassword: (): string | null => {

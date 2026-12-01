@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import { markPaymentFailed, markPaymentPaid } from "@/lib/subscriptions";
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
-  if (env.paymentsProvider !== "mock") return fail("غير متاح.", 404);
+  if (env.paymentsProvider !== "mock" || !env.mockPayAllowed) return fail("غير متاح.", 404);
   const customer = await currentCustomer();
   if (!customer) return fail("سجّل دخولك أول.", 401);
   const payment = await db.payment.findUnique({ where: { id: params.id }, include: { subscription: true } });

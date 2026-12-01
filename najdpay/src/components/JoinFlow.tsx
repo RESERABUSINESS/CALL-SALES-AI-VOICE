@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call } from "./post";
@@ -42,6 +43,7 @@ export default function JoinFlow({ packageId, amount, customerName }: { packageI
       </div>
       {err && <p className="err" role="alert">{err}</p>}
       <button className="btn btn-block" disabled={busy} onClick={pay}>{busy ? "لحظة…" : "ادفع واشترك"}</button>
+      <p className="muted small center">بالاشتراك توافق على <Link href="/legal/terms">الشروط</Link> و<Link href="/legal/refund">سياسة الاسترداد</Link>.</p>
     </div>
   );
 }

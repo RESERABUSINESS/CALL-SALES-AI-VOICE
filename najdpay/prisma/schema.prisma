@@ -119,6 +119,8 @@ model Subscription {
   endsAt       DateTime?
   autoRenew    Boolean      @default(true)
   lastRedeemAt DateTime?
+  // تذكير التجديد ينرسل مرة وحدة لكل اشتراك
+  reminderSentAt DateTime?
   createdAt    DateTime     @default(now())
   redemptions  Redemption[]
   payments     Payment[]

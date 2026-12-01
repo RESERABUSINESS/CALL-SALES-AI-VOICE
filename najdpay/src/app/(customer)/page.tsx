@@ -1,3 +1,4 @@
+import LegalLinks from "@/components/LegalLinks";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { num } from "@/lib/format";
@@ -32,6 +33,7 @@ export default async function CustomerHome() {
         ))}
         {!cafes.length && <p className="muted">ما فيه مقاهي متاحة للحين.</p>}
       </div>
+      <LegalLinks />
     </main>
   );
 }

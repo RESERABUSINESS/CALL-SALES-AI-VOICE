@@ -1,8 +1,10 @@
-// يضيف المقهى التجريبي عند التشغيل لو SEED_DEMO=1 ولسا ما انضاف. ما يحذف أي شي.
+// المقهى التجريبي عند التشغيل:
+// SEED_DEMO=1 يضيفه لو ما انضاف. REMOVE_DEMO=1 يحذفه هو وكل اللي تابع له (موظفينه وباقاته واشتراكاته). غير كذا ما يسوي شي.
 import { PrismaClient } from "@prisma/client";
 import { randomBytes, scryptSync } from "node:crypto";
 
-if (process.env.SEED_DEMO !== "1") process.exit(0);
+const seed = process.env.SEED_DEMO === "1", remove = process.env.REMOVE_DEMO === "1";
+if (!seed && !remove) process.exit(0);
 
 const db = new PrismaClient();
 const hashPin = (pin) => {
@@ -11,6 +13,13 @@ const hashPin = (pin) => {
 };
 
 async function main() {
+  if (remove) {
+    // الاشتراكات أول، لأن الاشتراك مربوط بالباقة وما ينحذف معها تلقائي
+    await db.subscription.deleteMany({ where: { cafe: { slug: "almarkaz" } } });
+    const r = await db.cafe.deleteMany({ where: { slug: "almarkaz" } });
+    if (r.count) console.log("seed-demo: انحذف المقهى التجريبي");
+    return;
+  }
   if (await db.cafe.findUnique({ where: { slug: "almarkaz" } })) return;
   const ownerPin = process.env.DEMO_OWNER_PIN, baristaPin = process.env.DEMO_BARISTA_PIN;
   if (!/^\d{4,8}$/.test(ownerPin ?? "") || !/^\d{4,8}$/.test(baristaPin ?? "")) {
