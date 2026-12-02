@@ -3,6 +3,7 @@ import { db } from "./db";
 import { env } from "./env";
 import { hmac, randomDigits, safeEqual } from "./crypto";
 import { sendSmsWith } from "./sms";
+import { sendOtpAuthentica } from "./authentica";
 
 const TTL_MS = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
@@ -10,8 +11,10 @@ const MAX_SENDS_PER_HOUR = 5;
 
 const hashCode = (phone: string, code: string) => hmac(env.sessionSecret() + "otp", `${phone}:${code}`);
 
-async function sendSms(phone: string, text: string) {
-  await sendSmsWith(env.smsConfig(), phone, text);
+async function deliver(phone: string, code: string) {
+  const otp = env.otpConfig();
+  if (otp) return sendOtpAuthentica(otp, phone, code);
+  await sendSmsWith(env.smsConfig(), phone, `رمز نجد باي: ${code}`);
 }
 
 export async function sendOtp(phone: string): Promise<{ ok: true; devCode?: string } | { ok: false; error: string }> {
@@ -21,7 +24,7 @@ export async function sendOtp(phone: string): Promise<{ ok: true; devCode?: stri
   const code = randomDigits(4);
   await db.otpCode.create({ data: { phone, codeHash: hashCode(phone, code), expiresAt: new Date(Date.now() + TTL_MS) } });
   try {
-    await sendSms(phone, `رمز نجد باي: ${code}`);
+    await deliver(phone, code);
   } catch (e) {
     console.error("sms failed", e);
     return { ok: false, error: "ما قدرنا نرسل الرسالة. جرّب بعد شوي." };

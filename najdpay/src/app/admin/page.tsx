@@ -30,11 +30,13 @@ export default async function AdminPage() {
   const pending = cafes.filter((c) => c.status === "pending").length;
   const withKey = cafes.filter((c) => c.status === "approved" && c.paymentKeyEnc).length;
   const sms = env.smsConfig().provider === "taqnyat";
+  const otp = env.otpConfig();
   const pay = env.paymentsProvider === "streampay";
   const ready: [boolean, string, string][] = [
     [pay, "الدفع الحقيقي (ستريم باي)", pay ? "مفعّل" : "تجريبي: PAYMENTS_PROVIDER=streampay"],
     [withKey > 0, "مقاهي رابطة ستريم باي", `${num(withKey)} مقهى معتمد`],
-    [sms, "رسائل رمز التحقق (تقنيات)", sms ? "مفعّلة" : "تنطبع في السجل بس: TAQNYAT_TOKEN و SMS_SENDER و SMS_PROVIDER=taqnyat"],
+    [!!otp || sms, "رمز التحقق", otp ? `Authentica (${otp.method === "whatsapp" ? "واتساب" : "رسائل"})` : sms ? "تقنيات" : "ينطبع في السجل بس: OTP_PROVIDER=authentica و AUTHENTICA_API_KEY"],
+    [sms, "رسائل تذكير التجديد", sms ? "تقنيات" : "متوقفة لين يتفعّل مزود رسائل نصية (تقنيات)"],
     [!env.demoMode, "الوضع التجريبي", env.demoMode ? "شغّال: يطفى آخر شي بعد ما تجهز الرسائل والدفع" : "مطفي"],
   ];
 

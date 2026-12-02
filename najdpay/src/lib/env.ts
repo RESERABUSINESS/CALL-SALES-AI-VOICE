@@ -23,6 +23,13 @@ export const env = {
     if (process.env.SMS_PROVIDER === "taqnyat" && token && sender) return { provider: "taqnyat", token, sender };
     return { provider: "console" };
   },
+  // توصيل رمز التحقق: authentica (رسائل أو واتساب) لو مفتاحها موجود، وإلا نفس مزود الرسائل
+  otpConfig: (): { provider: "authentica"; apiKey: string; method: "sms" | "whatsapp"; templateId?: number } | null => {
+    const apiKey = process.env.AUTHENTICA_API_KEY;
+    if (process.env.OTP_PROVIDER !== "authentica" || !apiKey) return null;
+    const t = Number(process.env.AUTHENTICA_TEMPLATE_ID);
+    return { provider: "authentica", apiKey, method: process.env.AUTHENTICA_METHOD === "whatsapp" ? "whatsapp" : "sms", templateId: Number.isInteger(t) && t > 0 ? t : undefined };
+  },
   // المفتاح الرئيسي لتشفير مفاتيح الدفع الخاصة بالمقاهي
   paymentKeysSecret: () => secret("PAYMENT_KEYS_SECRET"),
   // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة

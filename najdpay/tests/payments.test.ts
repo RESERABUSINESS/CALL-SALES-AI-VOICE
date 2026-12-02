@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mask, open, seal } from "../src/lib/vault";
 import { checkPaymentLink, createPaymentLink, createProduct, toHalalas } from "../src/lib/streampay";
 import { sendSmsWith, toInternational } from "../src/lib/sms";
+import { sendOtpAuthentica } from "../src/lib/authentica";
 
 const MASTER = "master-secret-master-secret-master-secret";
 const KEY = "sk_test_abcdefghijklmnop1234";
@@ -120,5 +121,22 @@ describe("sms", () => {
   it("taqnyat failure throws", async () => {
     stubFetch(400, { message: "bad" });
     await expect(sendSmsWith({ provider: "taqnyat", token: "t", sender: "s" }, "0512345678", "x")).rejects.toThrow(/400/);
+  });
+});
+
+describe("authentica otp", () => {
+  it("sends our own code in international format with the api key header", async () => {
+    const f = stubFetch(200, { success: true, data: null, message: "OTP send successfully" });
+    await sendOtpAuthentica({ apiKey: "k1", method: "whatsapp", templateId: 31 }, "0512345678", "4821");
+    const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api.authentica.sa/api/v2/send-otp");
+    expect((init.headers as Record<string, string>)["X-Authorization"]).toBe("k1");
+    expect(JSON.parse(init.body as string)).toEqual({ method: "whatsapp", phone: "+966512345678", otp: "4821", template_id: 31 });
+  });
+  it("throws on http errors and on success:false", async () => {
+    stubFetch(401, { errors: [{ message: "Unauthorized" }] });
+    await expect(sendOtpAuthentica({ apiKey: "bad", method: "sms" }, "0512345678", "1")).rejects.toThrow(/401/);
+    stubFetch(200, { success: false, message: "no balance" });
+    await expect(sendOtpAuthentica({ apiKey: "k", method: "sms" }, "0512345678", "1")).rejects.toThrow(/no balance/);
   });
 });
