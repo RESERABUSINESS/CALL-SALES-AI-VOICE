@@ -62,6 +62,16 @@ run("renewal reminders on the database", () => {
     expect(await sendRenewalReminders(NOW, { provider: "console" })).toBe(0);
   });
 
+  it("follows the panel rules: off sends nothing, wider window catches more", async () => {
+    await db.subscription.deleteMany({ where: { cafeId } });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await sub({ endsAt: new Date(NOW.getTime() + 4 * DAY) });
+    expect(await sendRenewalReminders(NOW, { provider: "console" }, { on: false, days: 7, cups: 2 })).toBe(0);
+    expect(await sendRenewalReminders(NOW, { provider: "console" }, { on: true, days: 2, cups: 2 })).toBe(0);
+    expect(await sendRenewalReminders(NOW, { provider: "console" }, { on: true, days: 5, cups: 2 })).toBe(1);
+    log.mockRestore();
+  });
+
   it("keeps the reminder for the next run when sending fails", async () => {
     await db.subscription.deleteMany({ where: { cafeId } });
     const s = await sub({ endsAt: new Date(NOW.getTime() + DAY) });

@@ -233,3 +233,15 @@ model CompanyInvoice {
 
   @@unique([companyId, period])
 }
+
+// إعدادات التشغيل اللي يغيّرها المشرف من اللوحة (صف واحد id = "main").
+// القيمة الفاضية (null) تعني: اتبع متغيرات Railway.
+model AppSettings {
+  id            String   @id @default("main")
+  demoMode      Boolean?
+  otpMethod     String? // sms | whatsapp
+  remindersOn   Boolean  @default(true)
+  remindDays    Int      @default(2)
+  remindCups    Int      @default(2)
+  updatedAt     DateTime @updatedAt
+}

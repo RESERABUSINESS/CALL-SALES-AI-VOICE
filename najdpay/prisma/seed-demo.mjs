@@ -21,6 +21,9 @@ async function main() {
     return;
   }
   if (await db.cafe.findUnique({ where: { slug: "almarkaz" } })) return;
+  // المشرف طفّى الوضع التجريبي من اللوحة: ما نرجّع المقهى التجريبي
+  const settings = await db.appSettings.findUnique({ where: { id: "main" } }).catch(() => null);
+  if (settings?.demoMode === false) return;
   const ownerPin = process.env.DEMO_OWNER_PIN, baristaPin = process.env.DEMO_BARISTA_PIN;
   if (!/^\d{4,8}$/.test(ownerPin ?? "") || !/^\d{4,8}$/.test(baristaPin ?? "")) {
     console.log("seed-demo: DEMO_OWNER_PIN و DEMO_BARISTA_PIN لازم تكون أرقام ٤ إلى ٨. ما انضاف المقهى.");

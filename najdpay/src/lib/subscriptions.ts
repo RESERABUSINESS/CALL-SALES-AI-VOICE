@@ -6,6 +6,7 @@ import { decideRedeem, COOLDOWN_MS } from "./rules";
 import { EMP_PREFIX, redeemEmployee, type EmployeeRedeemResult } from "./companies";
 import { checkPaymentLink, createPaymentLink, createProduct } from "./streampay";
 import { open } from "./vault";
+import { getSettings } from "./settings";
 
 export const PERIOD_DAYS = 30;
 
@@ -18,7 +19,7 @@ export async function startCheckout(customerId: string, packageId: string) {
   });
   if (!pkg || !pkg.active) return { ok: false as const, error: "الباقة غير متاحة." };
   if (pkg.cafe.status !== "approved") return { ok: false as const, error: "المقهى لسا ما بدأ يستقبل اشتراكات." };
-  if (env.paymentsProvider === "mock" && !env.mockPayAllowed) return { ok: false as const, error: "الدفع لسا ما تفعّل. جرّب قريب." };
+  if (env.paymentsProvider === "mock" && !(await getSettings()).mockPayAllowed) return { ok: false as const, error: "الدفع لسا ما تفعّل. جرّب قريب." };
   if (!pkg.items.length) return { ok: false as const, error: "الباقة ما فيها مشروبات." };
   const active = await db.subscription.findFirst({
     where: { customerId, cafeId: pkg.cafeId, status: "active", endsAt: { gt: new Date() }, cupsLeft: { gt: 0 } },

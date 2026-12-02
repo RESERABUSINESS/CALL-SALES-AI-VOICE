@@ -1,11 +1,11 @@
 // دخول تجريبي بدون رقم سري: يشتغل بس في وضع النسخة التجريبية، وبس لحسابات المقهى التجريبي.
 import { body, fail, ok } from "@/lib/api";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 import { setSession } from "@/lib/session";
 
 export async function POST(req: Request) {
-  if (!env.demoMode) return fail("غير متاح.", 404);
+  if (!(await getSettings()).demoMode) return fail("غير متاح.", 404);
   const b = await body<{ role?: string }>(req);
   const role = b?.role === "owner" ? "owner" : b?.role === "barista" ? "barista" : null;
   if (!role) return fail("اختر الدور.");

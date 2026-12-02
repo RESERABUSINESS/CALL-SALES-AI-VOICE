@@ -32,11 +32,9 @@ export const env = {
   },
   // المفتاح الرئيسي لتشفير مفاتيح الدفع الخاصة بالمقاهي
   paymentKeysSecret: () => secret("PAYMENT_KEYS_SECRET"),
-  // نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
+  // القيمة الافتراضية للوضع التجريبي لو المشرف ما غيّرها من اللوحة. نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
   demoMode: process.env.DEMO_MODE === "1",
-  // الدفع الوهمي مسموح بس في التطوير أو النسخة التجريبية. في الإنتاج الحقيقي ينقفل حتى لو نسينا PAYMENTS_PROVIDER
-  mockPayAllowed: !isProd || process.env.DEMO_MODE === "1",
-  otpDevEcho: (!isProd || process.env.DEMO_MODE === "1") && process.env.OTP_DEV_ECHO === "1",
+  // ملاحظة: الدفع الوهمي وإظهار الرمز صارت في settings.ts عشان المشرف يتحكم فيها من اللوحة
   // كلمة مرور لوحة المشرف (٢٠ حرف أو أكثر). بدونها لوحة المشرف مقفلة.
   adminPassword: (): string | null => {
     const v = process.env.ADMIN_PASSWORD;

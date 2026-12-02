@@ -3,9 +3,7 @@ import { db } from "@/lib/db";
 import { isAdmin } from "@/lib/admin";
 import { date, num } from "@/lib/format";
 import AdminCafeActions from "@/components/AdminCafeActions";
-import AdminLogout from "@/components/AdminLogout";
-import ThemeToggle from "@/components/ThemeToggle";
-import { env } from "@/lib/env";
+import AdminNav from "@/components/AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -28,35 +26,18 @@ export default async function AdminPage() {
   const order = ["pending", "approved", "suspended"];
   const sorted = [...cafes].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status));
   const pending = cafes.filter((c) => c.status === "pending").length;
-  const withKey = cafes.filter((c) => c.status === "approved" && c.paymentKeyEnc).length;
-  const sms = env.smsConfig().provider === "taqnyat";
-  const otp = env.otpConfig();
-  const pay = env.paymentsProvider === "streampay";
-  const ready: [boolean, string, string][] = [
-    [pay, "الدفع الحقيقي (ستريم باي)", pay ? "مفعّل" : "تجريبي: PAYMENTS_PROVIDER=streampay"],
-    [withKey > 0, "مقاهي رابطة ستريم باي", `${num(withKey)} مقهى معتمد`],
-    [!!otp || sms, "رمز التحقق", otp ? `Authentica (${otp.method === "whatsapp" ? "واتساب" : "رسائل"})` : sms ? "تقنيات" : "ينطبع في السجل بس: OTP_PROVIDER=authentica و AUTHENTICA_API_KEY"],
-    [sms, "رسائل تذكير التجديد", sms ? "تقنيات" : "متوقفة لين يتفعّل مزود رسائل نصية (تقنيات)"],
-    [!env.demoMode, "الوضع التجريبي", env.demoMode ? "شغّال: يطفى آخر شي بعد ما تجهز الرسائل والدفع" : "مطفي"],
-  ];
+  const active = cafes.reduce((n, c) => n + c._count.subscriptions, 0);
+  const approved = cafes.filter((c) => c.status === "approved").length;
+  const noKey = cafes.filter((c) => c.status === "approved" && !c.paymentKeyEnc).length;
 
   return (
     <main className="page">
-      <div className="top">
-        <div>
-          <h1 style={{ fontSize: "1.4rem" }}>لوحة المشرف</h1>
-          <p className="muted small">{num(cafes.length)} مقهى · {num(pending)} بانتظار الاعتماد</p>
-        </div>
-        <div className="row"><ThemeToggle /><AdminLogout /></div>
-      </div>
-      <div className="card" style={{ marginBottom: 14 }}>
-        <h2 style={{ fontSize: "1.02rem", marginBottom: 8 }}>جاهزية الإطلاق</h2>
-        {ready.map(([ok, label, note]) => (
-          <div key={label} className="row small" style={{ justifyContent: "space-between", padding: "6px 0", borderTop: "1px solid var(--line)" }}>
-            <span>{ok ? "✅" : "⏳"} {label}</span>
-            <span className="muted">{note}</span>
-          </div>
-        ))}
+      <AdminNav current="cafes" />
+      <div className="kpis">
+        <div className="kpi main"><span>بانتظار الاعتماد</span><strong className="num">{num(pending)}</strong></div>
+        <div className="kpi"><span>مقاهي معتمدة</span><strong className="num">{num(approved)}</strong></div>
+        <div className="kpi"><span>ما ربطت ستريم باي</span><strong className="num">{num(noKey)}</strong></div>
+        <div className="kpi"><span>مشتركين نشطين</span><strong className="num">{num(active)}</strong></div>
       </div>
       <div className="card">
         {sorted.map((c) => {

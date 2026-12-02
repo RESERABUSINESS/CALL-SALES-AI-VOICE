@@ -17,7 +17,18 @@ export default async function MePage() {
   const customer = await currentCustomer();
   if (!customer) {
     return (
-      <main className="page narrow">
+      <main className="page narrow login-page">
+        <div className="login-pitch">
+          <div className="pass-mini" aria-hidden="true">
+            <span>اشتراكك</span>
+            <b className="num">٢٠</b>
+            <i>كوب باقي</i>
+          </div>
+          <div>
+            <h2>اشتراكاتك ورمزك في مكان واحد</h2>
+            <p className="muted small">ادخل برقمك وشوف كم باقي لك، واعرض الرمز عند الكاونتر.</p>
+          </div>
+        </div>
         <LoginForm />
       </main>
     );

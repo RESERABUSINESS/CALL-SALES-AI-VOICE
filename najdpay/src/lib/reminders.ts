@@ -3,26 +3,33 @@ import { db } from "./db";
 import { env } from "./env";
 import { num } from "./format";
 import { sendSmsWith, type SmsConfig } from "./sms";
+import { getSettings } from "./settings";
 
-export const REMIND_BEFORE_MS = 2 * 864e5;
-export const REMIND_CUPS = 2;
+export type ReminderRules = { on: boolean; days: number; cups: number };
 
-export function reminderText(p: { cafe: string; title: string; cupsLeft: number; endsAt: Date; url: string; now: Date }): string {
+export function reminderText(p: { cafe: string; title: string; cupsLeft: number; endsAt: Date; url: string; now: Date; cups?: number }): string {
   const days = Math.max(0, Math.ceil((p.endsAt.getTime() - p.now.getTime()) / 864e5));
-  const left = p.cupsLeft <= REMIND_CUPS
+  const left = p.cupsLeft <= (p.cups ?? 2)
     ? (p.cupsLeft === 1 ? "باقي لك كوب واحد" : `باقي لك ${num(p.cupsLeft)} أكواب`)
     : days <= 1 ? "تنتهي بكرة" : `تنتهي بعد ${num(days)} أيام`;
   return `نجد باي: باقتك «${p.title}» في ${p.cafe} ${left}. جدّدها من: ${p.url}`;
 }
 
-export async function sendRenewalReminders(now = new Date(), sms: SmsConfig = env.smsConfig()): Promise<number> {
+export async function sendRenewalReminders(now = new Date(), sms: SmsConfig = env.smsConfig(), rules?: ReminderRules): Promise<number> {
+  let r: ReminderRules;
+  if (rules) r = rules;
+  else {
+    const st = await getSettings();
+    r = { on: st.remindersOn, days: st.remindDays, cups: st.remindCups };
+  }
+  if (!r.on) return 0;
   const due = await db.subscription.findMany({
     where: {
       status: "active",
       reminderSentAt: null,
       cupsLeft: { gt: 0 },
       endsAt: { gt: now },
-      OR: [{ endsAt: { lte: new Date(now.getTime() + REMIND_BEFORE_MS) } }, { cupsLeft: { lte: REMIND_CUPS } }],
+      OR: [{ endsAt: { lte: new Date(now.getTime() + r.days * 864e5) } }, { cupsLeft: { lte: r.cups } }],
     },
     include: { cafe: true, customer: true },
     take: 200,
@@ -38,7 +45,7 @@ export async function sendRenewalReminders(now = new Date(), sms: SmsConfig = en
     if (claim.count !== 1 || renewed > 0 || s.cafe.status !== "approved") continue;
     const url = `${env.appUrl.replace(/\/$/, "")}/c/${s.cafe.slug}`;
     try {
-      await sendSmsWith(sms, s.customer.phone, reminderText({ cafe: s.cafe.name, title: s.title, cupsLeft: s.cupsLeft, endsAt: s.endsAt!, url, now }));
+      await sendSmsWith(sms, s.customer.phone, reminderText({ cafe: s.cafe.name, title: s.title, cupsLeft: s.cupsLeft, endsAt: s.endsAt!, url, now, cups: r.cups }));
       sent++;
     } catch (e) {
       console.error("reminder sms failed", s.id, e);

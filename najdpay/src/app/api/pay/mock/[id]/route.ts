@@ -3,10 +3,11 @@ import { body, fail, ok } from "@/lib/api";
 import { currentCustomer } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { getSettings } from "@/lib/settings";
 import { markPaymentFailed, markPaymentPaid } from "@/lib/subscriptions";
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
-  if (env.paymentsProvider !== "mock" || !env.mockPayAllowed) return fail("غير متاح.", 404);
+  if (env.paymentsProvider !== "mock" || !(await getSettings()).mockPayAllowed) return fail("غير متاح.", 404);
   const customer = await currentCustomer();
   if (!customer) return fail("سجّل دخولك أول.", 401);
   const payment = await db.payment.findUnique({ where: { id: params.id }, include: { subscription: true } });
