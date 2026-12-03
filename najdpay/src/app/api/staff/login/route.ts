@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!/^\d{4,8}$/.test(pin)) return fail("الرقم السري من 4 إلى 8 أرقام.");
 
   const now = new Date();
-  const accounts = await db.staff.findMany({ where: { phone } });
+  const accounts = await db.staff.findMany({ where: { phone, active: true } });
   if (!accounts.length) return fail("رقم الجوال أو الرقم السري غير صحيح.", 401);
   const open = accounts.filter((s) => !s.lockedUntil || s.lockedUntil <= now);
   if (!open.length) return fail("الحساب مقفل مؤقتًا بسبب محاولات كثيرة. جرّب بعد 15 دقيقة.", 429);

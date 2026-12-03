@@ -22,6 +22,12 @@ model Cafe {
   paymentAccount String?
   // مفتاح بوابة الدفع السري للمقهى (مشفّر). الفلوس تنزل في حساب المقهى نفسه
   paymentKeyEnc  String?
+  // بوابة الدفع اللي ربطها المقهى بنفسه: streampay | moyasar
+  paymentProvider String?
+  // الموقع: رابط قوقل ماب، أو إحداثيات من زر "حدد موقعي"
+  mapsUrl       String?
+  lat           Float?
+  lng           Float?
   createdAt     DateTime       @default(now())
   staff         Staff[]
   companies     Company[]
@@ -38,6 +44,8 @@ model Staff {
   phone          String
   role           String // owner | barista
   pinHash        String
+  // الموظف الموقوف ما يقدر يدخل، وسجله يبقى عشان الأكواب اللي صرفها
+  active         Boolean      @default(true)
   failedAttempts Int          @default(0)
   lockedUntil    DateTime?
   createdAt      DateTime     @default(now())
@@ -145,7 +153,7 @@ model Payment {
   subscriptionId String
   subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   amountHalalas  Int
-  provider       String // mock | streampay
+  provider       String // mock | streampay | moyasar
   status         String // pending | paid | failed
   providerRef    String?
   createdAt      DateTime     @default(now())

@@ -14,7 +14,7 @@ export default async function AdminSettingsPage() {
   const s = await getSettings();
   const otp = env.otpConfig();
   const taqnyat = env.smsConfig().provider === "taqnyat";
-  const pay = env.paymentsProvider === "streampay";
+  const pay = env.paymentsProvider === "live";
   const [withKey, demoCafe] = await Promise.all([
     db.cafe.count({ where: { status: "approved", paymentKeyEnc: { not: null } } }),
     db.cafe.count({ where: { slug: "almarkaz" } }),
@@ -22,8 +22,8 @@ export default async function AdminSettingsPage() {
 
   // اللي يتغير من Railway بس (أسرار ومزودين)، وحالته الحين
   const ready: [boolean, string, string][] = [
-    [pay, "الدفع الحقيقي (ستريم باي)", pay ? "مفعّل" : "من Railway: PAYMENTS_PROVIDER=streampay"],
-    [withKey > 0, "مقاهي رابطة ستريم باي", `${num(withKey)} مقهى معتمد`],
+    [pay, "الدفع الحقيقي", pay ? "مفعّل: كل مقهى على بوابته" : "من Railway: PAYMENTS_PROVIDER=live"],
+    [withKey > 0, "مقاهي رابطة الدفع", `${num(withKey)} مقهى معتمد`],
     [!!otp || taqnyat, "رمز التحقق", otp ? `Authentica (${s.otpMethod === "whatsapp" ? "واتساب" : "رسائل"})` : taqnyat ? "تقنيات" : "ينطبع في السجل بس"],
     [taqnyat, "رسائل تذكير التجديد", taqnyat ? (s.remindersOn ? "تقنيات" : "مطفية من الإعدادات") : "تحتاج تقنيات"],
     [!s.demoMode, "الوضع التجريبي", s.demoMode ? "شغّال" : "مطفي"],
@@ -56,7 +56,7 @@ export default async function AdminSettingsPage() {
               </li>
             ))}
           </ul>
-          <p className="set-note">المفاتيح السرية (ستريم باي، Authentica، تقنيات) تنحط في Railway بس، ما تنحفظ هنا.</p>
+          <p className="set-note">مفاتيح Authentica وتقنيات تنحط في Railway. مفتاح الدفع يربطه كل مقهى بنفسه من إعداداته وينحفظ مشفّر.</p>
         </aside>
       </div>
     </main>

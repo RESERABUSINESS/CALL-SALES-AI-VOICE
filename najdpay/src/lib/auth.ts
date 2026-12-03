@@ -8,7 +8,9 @@ export async function currentCustomer() {
 
 export async function currentStaff() {
   const id = getSession("staff");
-  return id ? db.staff.findUnique({ where: { id }, include: { cafe: true } }) : null;
+  const s = id ? await db.staff.findUnique({ where: { id }, include: { cafe: true } }) : null;
+  // الموظف الموقوف يطلع من الجلسة على طول
+  return s && s.active ? s : null;
 }
 
 export async function requireOwner() {

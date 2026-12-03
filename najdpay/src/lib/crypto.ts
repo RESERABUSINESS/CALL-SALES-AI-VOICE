@@ -28,3 +28,6 @@ export function randomDigits(n: number): string {
   for (let i = 0; i < n; i++) s += String(randomInt(0, 10));
   return s;
 }
+
+// رقم سري سهل التخمين: أرقام متكررة أو متسلسلة
+export const weakPin = (pin: string) => /^(\d)\1+$/.test(pin) || "0123456789".includes(pin) || "9876543210".includes(pin);

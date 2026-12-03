@@ -120,3 +120,14 @@ export async function checkPaymentLink(apiKey: string, linkId: string, amountHal
   if (pay.id !== pid || !okStatus || pay.currency !== "SAR" || pay.amount_in_smallest_unit !== total || refunded !== 0) return "review";
   return "paid";
 }
+
+// يتأكد إن المفتاح شغّال: طلب قراءة بسيط. 401 أو 403 = المفتاح غلط.
+export async function verifyStreamPayKey(apiKey: string): Promise<boolean> {
+  try {
+    await call(apiKey, "GET", "/products", { query: { limit: 1 } });
+    return true;
+  } catch (e) {
+    if (e instanceof StreamPayError && (e.status === 401 || e.status === 403)) return false;
+    throw e;
+  }
+}

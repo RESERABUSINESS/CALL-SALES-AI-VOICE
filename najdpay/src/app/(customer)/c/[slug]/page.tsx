@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { currentCustomer } from "@/lib/auth";
 import { num, savingPercent } from "@/lib/format";
 import PackageView from "@/components/PackageView";
+import { mapLink } from "@/lib/location";
 
 export const dynamic = "force-dynamic";
 
@@ -53,10 +54,16 @@ export default async function CafePage({ params }: { params: { slug: string } })
     <main className="page narrow">
       <div className="cafe-head">
         <div className="cafe-logo">{cafe.name.replace(/^قهوة\s+/, "").slice(0, 1)}</div>
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: "1.3rem" }}>{cafe.name}</h1>
           {cafe.district && <p className="muted small">{cafe.district}</p>}
         </div>
+        {mapLink(cafe) && (
+          <a className="btn btn-sm btn-ghost" href={mapLink(cafe)!} target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            الموقع
+          </a>
+        )}
       </div>
       <p className="muted small">اختر باقتك، وادفع مرة وحدة بالشهر، واعرض الرمز عند الكاونتر.</p>
 

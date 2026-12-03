@@ -4,6 +4,7 @@ import { isAdmin } from "@/lib/admin";
 import { date, num } from "@/lib/format";
 import AdminCafeActions from "@/components/AdminCafeActions";
 import AdminNav from "@/components/AdminNav";
+import { gatewayName } from "@/lib/gateways";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function AdminPage() {
       <div className="kpis">
         <div className="kpi main"><span>بانتظار الاعتماد</span><strong className="num">{num(pending)}</strong></div>
         <div className="kpi"><span>مقاهي معتمدة</span><strong className="num">{num(approved)}</strong></div>
-        <div className="kpi"><span>ما ربطت ستريم باي</span><strong className="num">{num(noKey)}</strong></div>
+        <div className="kpi"><span>ما ربطت الدفع</span><strong className="num">{num(noKey)}</strong></div>
         <div className="kpi"><span>مشتركين نشطين</span><strong className="num">{num(active)}</strong></div>
       </div>
       <div className="card">
@@ -56,9 +57,9 @@ export default async function AdminPage() {
               </div>
               <div className="small">
                 <div>{owner ? <>{owner.name} · <span dir="ltr">{owner.phone}</span></> : <span className="muted">بدون صاحب مقهى</span>}</div>
-                <div className="muted">{num(c._count.packages)} باقات ظاهرة · {num(c._count.subscriptions)} مشترك نشط{c.paymentAccount ? <> · ستريم باي <span dir="ltr">{c.paymentAccount}</span></> : <> · <span style={{ color: "var(--saffron)" }}>ما ربط ستريم باي</span></>}</div>
+                <div className="muted">{num(c._count.packages)} باقات ظاهرة · {num(c._count.subscriptions)} مشترك نشط{c.paymentKeyEnc ? <> · {gatewayName(c.paymentProvider) || "بوابة دفع"} <span dir="ltr">{c.paymentAccount}</span></> : <> · <span style={{ color: "var(--saffron)" }}>ما ربط الدفع</span></>}</div>
               </div>
-              <AdminCafeActions id={c.id} status={c.status} keyMask={c.paymentAccount ?? ""} />
+              <AdminCafeActions id={c.id} status={c.status} />
             </div>
           );
         })}

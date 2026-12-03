@@ -2,7 +2,7 @@ import Link from "next/link";
 import LogoutButton from "./LogoutButton";
 import ThemeToggle from "./ThemeToggle";
 
-type Props = { cafeName: string; cafeStatus: string; staffName: string; role: string; current: "scan" | "subs" | "menu" | "companies"; children: React.ReactNode };
+type Props = { cafeName: string; cafeStatus: string; staffName: string; role: string; current: "scan" | "subs" | "menu" | "companies" | "staff" | "settings" | "guide"; children: React.ReactNode };
 
 export default function StaffShell({ cafeName, cafeStatus, staffName, role, current, children }: Props) {
   const links = [
@@ -12,8 +12,11 @@ export default function StaffShell({ cafeName, cafeStatus, staffName, role, curr
       ? [
           { key: "menu", href: "/cafe/menu", label: "القائمة والباقات" },
           { key: "companies", href: "/cafe/companies", label: "الشركات" },
+          { key: "staff", href: "/cafe/staff", label: "الموظفين" },
+          { key: "settings", href: "/cafe/settings", label: "الإعدادات والدفع" },
         ]
       : []),
+    { key: "guide", href: "/cafe/guide", label: "طريقة التشغيل" },
   ];
   return (
     <div className="cafe-frame">
@@ -41,8 +44,8 @@ export default function StaffShell({ cafeName, cafeStatus, staffName, role, curr
       <main className="cafe-content page" style={{ maxWidth: 1080, margin: 0 }}>
         {cafeStatus === "pending" && (
           <div className="status-note">
-            <b>حسابك قيد المراجعة</b>
-            <span>جهّز قائمتك وباقاتك براحتك. بعد اعتماد المقهى وربط حساب الدفع، تظهر صفحتك للعملاء ويبدأ الاشتراك.</span>
+            <b>صفحتك لسا ما تفعّلت</b>
+            <span>جهّز قائمتك وباقاتك، وبعدها اربط بوابة الدفع من <Link href="/cafe/settings">الإعدادات والدفع</Link>. أول ما ينربط المفتاح تتفعّل صفحتك للعملاء تلقائي.</span>
           </div>
         )}
         {cafeStatus === "suspended" && (
