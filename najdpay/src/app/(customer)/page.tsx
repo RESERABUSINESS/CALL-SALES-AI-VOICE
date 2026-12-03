@@ -34,8 +34,8 @@ export default async function CustomerHome() {
           <h1>قهوتك اليومية، باشتراك شهري أوفر</h1>
           <p>اشترك في مقهاك المفضل، وادفع مرة وحدة بالشهر، واعرض الرمز عند الكاونتر. بدون كاش ولا بطاقة كل مرة.</p>
           <div className="hero-cta">
-            <a className="btn btn-lg hero-btn" href="#cafes">تصفح المقاهي ←</a>
-            <Link className="btn btn-lg hero-ghost" href="/me">اشتراكاتي</Link>
+            <a className="btn btn-lg" href="#cafes">تصفح المقاهي ←</a>
+            <Link className="btn btn-lg btn-ghost" href="/me">اشتراكاتي</Link>
           </div>
         </div>
         {/* بطاقة توضيحية بأسلوب لوحة التحكم: كم باقي في الباقة واستهلاك الأسبوع */}
