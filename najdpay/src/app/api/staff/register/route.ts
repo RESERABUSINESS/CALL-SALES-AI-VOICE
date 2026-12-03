@@ -24,10 +24,10 @@ export async function POST(req: Request) {
   if (!cafeName) return fail("اكتب اسم المقهى.");
   if (!ownerName) return fail("اكتب اسمك.");
   if (!/^[a-z0-9](?:[a-z0-9-]{1,28})[a-z0-9]$/.test(slug) || RESERVED.has(slug)) {
-    return fail("رابط المقهى بالإنجليزي: حروف صغيرة وأرقام وشرطة، من ٣ إلى ٣٠ حرف.");
+    return fail("رابط المقهى بالإنجليزي: حروف صغيرة وأرقام وشرطة، من 3 إلى 30 حرف.");
   }
   if (!phone) return fail("رقم الجوال لازم يكون سعودي ويبدأ بـ05.");
-  if (!/^\d{4,8}$/.test(pin)) return fail("الرقم السري من ٤ إلى ٨ أرقام.");
+  if (!/^\d{4,8}$/.test(pin)) return fail("الرقم السري من 4 إلى 8 أرقام.");
   if (/^(\d)\1+$/.test(pin) || "0123456789".includes(pin) || "9876543210".includes(pin)) return fail("اختر رقم سري أصعب من أرقام متكررة أو متسلسلة.");
   if (await db.cafe.findUnique({ where: { slug } })) return fail("رابط المقهى مستخدم. جرّب رابط ثاني.");
   if (!/^\d{4}$/.test(code) || !(await verifyOtp(phone, code))) return fail("رمز التحقق غلط أو منتهي. اطلب رمز جديد.", 401);

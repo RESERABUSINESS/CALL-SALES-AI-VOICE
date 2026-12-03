@@ -35,7 +35,7 @@ export default function PackageView({ title, cups, priceHalalas, normalCupHalala
 
       <div className="pkg2-save">
         <span>الكوب عليك بـ<b className="num">{sar(perCup)}</b> بدل {sar(normalCupHalalas)}</span>
-        {save > 0 && <span className="pkg2-chip">توفّر {num(save)}٪</span>}
+        {save > 0 && <span className="pkg2-chip">توفّر <bdi dir="ltr">{num(save)}%</bdi></span>}
       </div>
 
       <div>

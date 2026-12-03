@@ -36,7 +36,7 @@ export default async function CafeHome() {
   return (
     <StaffShell cafeName={staff.cafe.name} cafeStatus={staff.cafe.status} staffName={staff.name} role={staff.role} current="scan">
       <div className="kpis">
-        {staff.role === "owner" && <div className="kpi main"><span>دخل مقدم آخر ٣٠ يوم</span><strong className="num">{sar(revenue._sum.amountHalalas ?? 0)}</strong></div>}
+        {staff.role === "owner" && <div className="kpi main"><span>دخل مقدم آخر 30 يوم</span><strong className="num">{sar(revenue._sum.amountHalalas ?? 0)}</strong></div>}
         <div className="kpi"><span>مشتركين نشطين</span><strong className="num">{num(activeCount)}</strong></div>
         <div className="kpi"><span>أكواب منصرفة اليوم</span><strong className="num">{num(today)}</strong></div>
       </div>

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const cupPrice = toHalalas(b?.cupPrice, 1, 100);
   if (!name) return fail("اكتب اسم الشركة.");
   if (b?.contactPhone && !contactPhone) return fail("رقم جوال المسؤول غير صحيح.");
-  if (dailyLimit === null) return fail("الحد اليومي من ١ إلى ٥ أكواب.");
+  if (dailyLimit === null) return fail("الحد اليومي من 1 إلى 5 أكواب.");
   if (cupPrice === null) return fail("سعر الكوب على الشركة غير صحيح.");
 
   const ids = Array.isArray(b?.itemIds) ? b!.itemIds.filter((x) => typeof x === "string").slice(0, 50) : [];

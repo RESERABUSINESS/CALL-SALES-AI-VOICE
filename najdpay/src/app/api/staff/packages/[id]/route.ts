@@ -14,7 +14,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const data: { title?: string; cups?: number; priceHalalas?: number; normalCupHalalas?: number; active?: boolean } = {};
   if (b.title !== undefined) { const v = cleanText(b.title, 30); if (!v) return fail("اسم الباقة غير صحيح."); data.title = v; }
-  if (b.cups !== undefined) { const v = toInt(b.cups, 1, 100); if (v === null) return fail("عدد الأكواب بين ١ و١٠٠."); data.cups = v; }
+  if (b.cups !== undefined) { const v = toInt(b.cups, 1, 100); if (v === null) return fail("عدد الأكواب بين 1 و100."); data.cups = v; }
   if (b.price !== undefined) { const v = toHalalas(b.price, 1, 5000); if (v === null) return fail("سعر الباقة غير صحيح."); data.priceHalalas = v; }
   if (b.normal !== undefined) { const v = toHalalas(b.normal, 1, 200); if (v === null) return fail("سعر الكوب العادي غير صحيح."); data.normalCupHalalas = v; }
   if (b.active !== undefined) data.active = !!b.active;

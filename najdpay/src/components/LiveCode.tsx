@@ -1,5 +1,5 @@
 "use client";
-// يجيب الرمز من الخادم ويجدده كل ٣٠ ثانية. ويراقب عدد الأكواب عشان يبين "تم صرف كوب" لما الباريستا يمسح.
+// يجيب الرمز من الخادم ويجدده كل 30 ثانية. ويراقب عدد الأكواب عشان يبين "تم صرف كوب" لما الباريستا يمسح.
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 
@@ -14,7 +14,7 @@ type Props = {
   kind?: "subscription" | "employee";
   disabledText?: string;
 };
-const nf = new Intl.NumberFormat("ar-SA");
+const nf = new Intl.NumberFormat("ar-SA-u-nu-latn");
 
 export default function LiveCode({ subscriptionId, cafeName, title, cups, initialLeft, disabled, kind = "subscription", disabledText }: Props) {
   const emp = kind === "employee";
@@ -51,7 +51,7 @@ export default function LiveCode({ subscriptionId, cafeName, title, cups, initia
       }
     }
 
-    // نتحقق كل ٤ ثواني عشان نعرف بسرعة لو انصرف كوب، والرمز ينجدد لما تنتهي نافذته
+    // نتحقق كل 4 ثواني عشان نعرف بسرعة لو انصرف كوب، والرمز ينجدد لما تنتهي نافذته
     async function loop() {
       if (stop) return;
       await load();

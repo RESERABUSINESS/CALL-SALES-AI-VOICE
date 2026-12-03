@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   if (!customer) return fail("سجّل دخولك أول.", 401);
   const b = await body<{ name?: string }>(req);
   const name = cleanText(b?.name, 40);
-  if (!name) return fail("اكتب اسمك (٤٠ حرف كحد أقصى).");
+  if (!name) return fail("اكتب اسمك (40 حرف كحد أقصى).");
   await db.customer.update({ where: { id: customer.id }, data: { name } });
   return ok({ name });
 }

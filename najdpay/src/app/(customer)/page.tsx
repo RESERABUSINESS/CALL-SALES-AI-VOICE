@@ -42,14 +42,14 @@ export default async function CustomerHome() {
         <div className="hero-card" aria-hidden="true">
           <div className="hc-top">
             <span>باقة الشهر · قهوة المقهى</span>
-            <span className="hc-up">وفّرت ٢٢٪</span>
+            <span className="hc-up">وفّرت <bdi dir="ltr">22%</bdi></span>
           </div>
-          <div className="hc-num num">١٦ <small>كوب باقي من ٢٠</small></div>
+          <div className="hc-num num">16 <small>كوب باقي من 20</small></div>
           <div className="hc-bars">
             {[30, 45, 25, 60, 80, 70, 95].map((h, i) => <i key={i} style={{ height: `${h}%` }} className={i >= 4 ? "on" : ""} />)}
           </div>
           <div className="hc-foot">
-            <span className="num">آخر ٧ أيام</span>
+            <span className="num">آخر 7 أيام</span>
             <span className="hc-btn">اعرض الرمز</span>
           </div>
         </div>

@@ -13,13 +13,13 @@ export async function POST(req: Request) {
   const phone = normalizePhone(b?.phone ?? "");
   const pin = (b?.pin ?? "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632));
   if (!phone) return fail("رقم الجوال لازم يكون سعودي ويبدأ بـ05.");
-  if (!/^\d{4,8}$/.test(pin)) return fail("الرقم السري من ٤ إلى ٨ أرقام.");
+  if (!/^\d{4,8}$/.test(pin)) return fail("الرقم السري من 4 إلى 8 أرقام.");
 
   const now = new Date();
   const accounts = await db.staff.findMany({ where: { phone } });
   if (!accounts.length) return fail("رقم الجوال أو الرقم السري غير صحيح.", 401);
   const open = accounts.filter((s) => !s.lockedUntil || s.lockedUntil <= now);
-  if (!open.length) return fail("الحساب مقفل مؤقتًا بسبب محاولات كثيرة. جرّب بعد ١٥ دقيقة.", 429);
+  if (!open.length) return fail("الحساب مقفل مؤقتًا بسبب محاولات كثيرة. جرّب بعد 15 دقيقة.", 429);
 
   const match = open.find((s) => verifyPin(pin, s.pinHash));
   if (!match) {

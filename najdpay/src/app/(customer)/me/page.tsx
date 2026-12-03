@@ -21,7 +21,7 @@ export default async function MePage() {
         <div className="login-pitch">
           <div className="pass-mini" aria-hidden="true">
             <span>اشتراكك</span>
-            <b className="num">٢٠</b>
+            <b className="num">20</b>
             <i>كوب باقي</i>
           </div>
           <div>

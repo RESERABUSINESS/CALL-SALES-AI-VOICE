@@ -1,5 +1,5 @@
 // Authentica (authentica.sa): توصيل رمز التحقق بالرسائل أو الواتساب.
-// نجد باي يولّد الرمز ويتحقق منه بنفسه (مشفّر، ٥ محاولات، ٥ رسائل بالساعة)، وAuthentica توصله بس عبر حقل otp.
+// نجد باي يولّد الرمز ويتحقق منه بنفسه (مشفّر، 5 محاولات، 5 رسائل بالساعة)، وAuthentica توصله بس عبر حقل otp.
 // التوثيق: https://docs.authentica.sa/api-reference/otp-verification/send-otp
 import { toInternational } from "./sms";
 

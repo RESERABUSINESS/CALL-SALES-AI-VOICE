@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call } from "./post";
 
-const nf = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 1 });
+const nf = new Intl.NumberFormat("ar-SA-u-nu-latn", { maximumFractionDigits: 1 });
 
 export default function NewCompany({ menu }: { menu: { id: string; name: string }[] }) {
   const router = useRouter();
@@ -50,7 +50,7 @@ export default function NewCompany({ menu }: { menu: { id: string; name: string 
           ))}
         </div>
       </fieldset>
-      <p className="muted small">مثال: شركة فيها ٢٠ موظف، فاتورتها تقريبًا <b className="num">{nf.format(estimate)} ريال</b> بالشهر (٢٢ يوم دوام).</p>
+      <p className="muted small">مثال: شركة فيها 20 موظف، فاتورتها تقريبًا <b className="num">{nf.format(estimate)} ريال</b> بالشهر (22 يوم دوام).</p>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="row">
         <button className="btn" disabled={busy}>{busy ? "جاري الإضافة…" : "أضف الشركة"}</button>

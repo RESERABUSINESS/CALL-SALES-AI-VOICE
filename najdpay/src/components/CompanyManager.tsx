@@ -15,8 +15,8 @@ type Props = {
   history: { period: string; amount: string; employees: number }[];
 };
 
-const nf = new Intl.NumberFormat("ar-SA");
-const nf1 = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 1 });
+const nf = new Intl.NumberFormat("ar-SA-u-nu-latn");
+const nf1 = new Intl.NumberFormat("ar-SA-u-nu-latn", { maximumFractionDigits: 1 });
 
 export default function CompanyManager({ company, menu, employees, paidThisMonth, workDays, history }: Props) {
   const router = useRouter();

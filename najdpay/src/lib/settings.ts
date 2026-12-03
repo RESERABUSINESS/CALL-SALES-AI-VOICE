@@ -1,5 +1,5 @@
 // إعدادات التشغيل: اللي يحفظه المشرف من اللوحة يغلب، والفاضي يرجع لمتغيرات Railway.
-// نخزّنها في الذاكرة ١٥ ثانية عشان ما نقرأ القاعدة مع كل طلب.
+// نخزّنها في الذاكرة 15 ثانية عشان ما نقرأ القاعدة مع كل طلب.
 import { db } from "./db";
 import { env } from "./env";
 
@@ -70,11 +70,11 @@ export function validateSettings(b: unknown): SettingsInput | string {
     out.remindersOn = x.remindersOn;
   }
   if ("remindDays" in x) {
-    if (!Number.isInteger(x.remindDays) || (x.remindDays as number) < 1 || (x.remindDays as number) > 7) return "أيام التذكير من ١ إلى ٧.";
+    if (!Number.isInteger(x.remindDays) || (x.remindDays as number) < 1 || (x.remindDays as number) > 7) return "أيام التذكير من 1 إلى 7.";
     out.remindDays = x.remindDays as number;
   }
   if ("remindCups" in x) {
-    if (!Number.isInteger(x.remindCups) || (x.remindCups as number) < 0 || (x.remindCups as number) > 5) return "أكواب التذكير من ٠ إلى ٥.";
+    if (!Number.isInteger(x.remindCups) || (x.remindCups as number) < 0 || (x.remindCups as number) > 5) return "أكواب التذكير من 0 إلى 5.";
     out.remindCups = x.remindCups as number;
   }
   return out;

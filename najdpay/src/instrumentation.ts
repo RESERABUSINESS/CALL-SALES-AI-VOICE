@@ -1,4 +1,4 @@
-// مهمة دورية داخل الخادم: تذكيرات التجديد كل ٣٠ دقيقة.
+// مهمة دورية داخل الخادم: تذكيرات التجديد كل 30 دقيقة.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.NODE_ENV !== "production") return;
   const { sendRenewalReminders } = await import("./lib/reminders");

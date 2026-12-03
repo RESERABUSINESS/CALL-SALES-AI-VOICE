@@ -7,7 +7,7 @@ import PackageView from "./PackageView";
 type MenuItem = { id: string; name: string; price: number; surcharge: number; custom: boolean };
 type Pkg = { id: string; title: string; cups: number; price: number; normal: number; active: boolean; itemIds: string[] };
 
-const nf = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 1 });
+const nf = new Intl.NumberFormat("ar-SA-u-nu-latn", { maximumFractionDigits: 1 });
 
 function useToast() {
   const [msg, setMsg] = useState<string | null>(null);
@@ -145,7 +145,7 @@ function PackageCard({ pkg, menu, onDone }: { pkg: Pkg; menu: MenuItem[]; onDone
         </div>
 
         <div className="pe-sec">
-          <h4>١. الاسم والسعر</h4>
+          <h4>1. الاسم والسعر</h4>
           <div className="field"><label htmlFor={`t-${pkg.id}`}>اسم الباقة</label><input id={`t-${pkg.id}`} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثل: الكلاسيك" /></div>
           <div className="pe-grid">
             <div className="field"><label htmlFor={`c-${pkg.id}`}>عدد الأكواب</label><div className="unit"><input id={`c-${pkg.id}`} type="number" inputMode="numeric" value={f.cups} onChange={(e) => setF({ ...f, cups: e.target.value })} /><span>كوب</span></div></div>
@@ -156,7 +156,7 @@ function PackageCard({ pkg, menu, onDone }: { pkg: Pkg; menu: MenuItem[]; onDone
         </div>
 
         <div className="pe-sec">
-          <h4>٢. المشروبات المشمولة <span className="muted small">({nf.format(chosen.length)} مختارة)</span></h4>
+          <h4>2. المشروبات المشمولة <span className="muted small">({nf.format(chosen.length)} مختارة)</span></h4>
           <p>العميل يختار واحد منها مع كل كوب. المشروب اللي عليه فرق يدفع العميل الفرق عند الكاشير.</p>
           <div className="drink-pick">
             {menu.map((m) => (

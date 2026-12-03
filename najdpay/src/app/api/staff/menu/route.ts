@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   const price = toHalalas(b?.price, 1, 200);
   const surcharge = toHalalas(b?.surcharge ?? 0, 0, 100);
   if (!name) return fail("اكتب اسم المشروب.");
-  if (price === null) return fail("السعر لازم يكون بين ١ و٢٠٠ ريال.");
-  if (surcharge === null) return fail("الفرق لازم يكون بين صفر و١٠٠ ريال.");
+  if (price === null) return fail("السعر لازم يكون بين 1 و200 ريال.");
+  if (surcharge === null) return fail("الفرق لازم يكون بين صفر و100 ريال.");
   const dup = await db.menuItem.findUnique({ where: { cafeId_name: { cafeId: owner.cafeId, name } } });
   if (dup) return fail("المشروب موجود في القائمة.");
   const last = await db.menuItem.aggregate({ where: { cafeId: owner.cafeId }, _max: { sort: true } });

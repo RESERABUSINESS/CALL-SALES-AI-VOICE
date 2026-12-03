@@ -11,8 +11,8 @@ type Result =
   | { ok: true; kind: "employee"; customerName: string; companyName: string; leftToday: number; dailyLimit: number; items: Item[] }
   | { ok: false; reason: string; message: string; waitSeconds?: number; customerName?: string };
 
-const nf = new Intl.NumberFormat("ar-SA");
-const nf1 = new Intl.NumberFormat("ar-SA", { maximumFractionDigits: 1 });
+const nf = new Intl.NumberFormat("ar-SA-u-nu-latn");
+const nf1 = new Intl.NumberFormat("ar-SA-u-nu-latn", { maximumFractionDigits: 1 });
 const label = (i: Item) => (i.surchargeHalalas > 0 ? `${i.name} (+${nf1.format(i.surchargeHalalas / 100)} ريال)` : i.name);
 
 export default function Scanner() {
@@ -29,7 +29,7 @@ export default function Scanner() {
 
   async function submit(payload: string) {
     const now = Date.now();
-    // نفس الرمز قدام الكاميرا ما ينرسل مرتين خلال ٤ ثواني
+    // نفس الرمز قدام الكاميرا ما ينرسل مرتين خلال 4 ثواني
     if (busy.current || (payload === lastPayload.current.p && now - lastPayload.current.t < 4000)) return;
     busy.current = true;
     lastPayload.current = { p: payload, t: now };

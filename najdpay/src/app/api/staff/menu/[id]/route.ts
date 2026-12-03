@@ -16,12 +16,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   const data: { priceHalalas?: number; surchargeHalalas?: number } = {};
   if (b?.price !== undefined) {
     const v = toHalalas(b.price, 1, 200);
-    if (v === null) return fail("السعر لازم يكون بين ١ و٢٠٠ ريال.");
+    if (v === null) return fail("السعر لازم يكون بين 1 و200 ريال.");
     data.priceHalalas = v;
   }
   if (b?.surcharge !== undefined) {
     const v = toHalalas(b.surcharge, 0, 100);
-    if (v === null) return fail("الفرق لازم يكون بين صفر و١٠٠ ريال.");
+    if (v === null) return fail("الفرق لازم يكون بين صفر و100 ريال.");
     data.surchargeHalalas = v;
   }
   const updated = await db.menuItem.update({ where: { id: item.id }, data });

@@ -7,7 +7,7 @@ const isProd = process.env.NODE_ENV === "production";
 function secret(name: string): string {
   const v = process.env[name];
   if (v && v.length >= 32) return v;
-  if (isProd) throw new Error(`${name} لازم يكون ٣٢ حرف أو أكثر في الإنتاج`);
+  if (isProd) throw new Error(`${name} لازم يكون 32 حرف أو أكثر في الإنتاج`);
   return `dev-only-${name}-not-for-production-use-000000`;
 }
 
@@ -35,7 +35,7 @@ export const env = {
   // القيمة الافتراضية للوضع التجريبي لو المشرف ما غيّرها من اللوحة. نسخة تجريبية منشورة: الدفع وهمي ورمز التحقق يطلع على الشاشة، مع شريط واضح أعلى الصفحة
   demoMode: process.env.DEMO_MODE === "1",
   // ملاحظة: الدفع الوهمي وإظهار الرمز صارت في settings.ts عشان المشرف يتحكم فيها من اللوحة
-  // كلمة مرور لوحة المشرف (٢٠ حرف أو أكثر). بدونها لوحة المشرف مقفلة.
+  // كلمة مرور لوحة المشرف (20 حرف أو أكثر). بدونها لوحة المشرف مقفلة.
   adminPassword: (): string | null => {
     const v = process.env.ADMIN_PASSWORD;
     return v && v.length >= 20 ? v : null;

@@ -129,7 +129,7 @@ export default function AuthFlow({ title, subtitle, onDone }: { title: string; s
             </span>
             <h1>أدخل الرمز</h1>
             <p className="muted small">
-              أرسلنا رمز من ٤ أرقام {via === "whatsapp" ? "على واتساب" : "برسالة نصية"} إلى <b dir="ltr">{phone}</b>
+              أرسلنا رمز من 4 أرقام {via === "whatsapp" ? "على واتساب" : "برسالة نصية"} إلى <b dir="ltr">{phone}</b>
             </p>
             <button className="link-btn small" onClick={() => { setStep("phone"); setErr(""); }}>غيّر الرقم</button>
           </div>

@@ -18,7 +18,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (!b.contactPhone) data.contactPhone = null;
     else { const v = normalizePhone(b.contactPhone); if (!v) return fail("رقم جوال المسؤول غير صحيح."); data.contactPhone = v; }
   }
-  if (b.dailyLimit !== undefined) { const v = toInt(b.dailyLimit, 1, 5); if (v === null) return fail("الحد اليومي من ١ إلى ٥ أكواب."); data.dailyLimit = v; }
+  if (b.dailyLimit !== undefined) { const v = toInt(b.dailyLimit, 1, 5); if (v === null) return fail("الحد اليومي من 1 إلى 5 أكواب."); data.dailyLimit = v; }
   if (b.cupPrice !== undefined) { const v = toHalalas(b.cupPrice, 1, 100); if (v === null) return fail("سعر الكوب غير صحيح."); data.cupPriceHalalas = v; }
   if (b.status !== undefined) { if (b.status !== "active" && b.status !== "paused") return fail("حالة غير صحيحة."); data.status = b.status; }
 

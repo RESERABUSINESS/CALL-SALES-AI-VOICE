@@ -1,4 +1,4 @@
-// رمز التحقق برسالة. الرمز ينحفظ مشفّر، صالح ٥ دقايق، وله ٥ محاولات.
+// رمز التحقق برسالة. الرمز ينحفظ مشفّر، صالح 5 دقايق، وله 5 محاولات.
 import { db } from "./db";
 import { env } from "./env";
 import { hmac, randomDigits, safeEqual } from "./crypto";

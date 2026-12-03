@@ -3,7 +3,7 @@ import { hmac, safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import { setSession } from "@/lib/session";
 
-// حد بسيط للمحاولات الفاشلة (لكل خادم): ٥ في ١٥ دقيقة
+// حد بسيط للمحاولات الفاشلة (لكل خادم): 5 في 15 دقيقة
 const fails: number[] = [];
 const WINDOW = 15 * 60 * 1000;
 
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   if (!expected) return fail("لوحة المشرف غير مفعّلة.", 404);
   const now = Date.now();
   while (fails.length && now - fails[0] > WINDOW) fails.shift();
-  if (fails.length >= 5) return fail("محاولات كثيرة. جرّب بعد ١٥ دقيقة.", 429);
+  if (fails.length >= 5) return fail("محاولات كثيرة. جرّب بعد 15 دقيقة.", 429);
 
   const b = await body<{ password?: string }>(req);
   const given = typeof b?.password === "string" ? b.password : "";

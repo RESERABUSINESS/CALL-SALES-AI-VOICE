@@ -20,8 +20,8 @@ export default function CafeJoin() {
   async function next() {
     setErr("");
     if (!f.cafeName.trim() || !f.ownerName.trim()) return setErr("عبّ اسم المقهى واسمك.");
-    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(f.slug)) return setErr("رابط المقهى بالإنجليزي: حروف صغيرة وأرقام وشرطة، من ٣ إلى ٣٠ حرف.");
-    if (!/^\d{4,8}$/.test(f.pin)) return setErr("الرقم السري من ٤ إلى ٨ أرقام.");
+    if (!/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/.test(f.slug)) return setErr("رابط المقهى بالإنجليزي: حروف صغيرة وأرقام وشرطة، من 3 إلى 30 حرف.");
+    if (!/^\d{4,8}$/.test(f.pin)) return setErr("الرقم السري من 4 إلى 8 أرقام.");
     if (f.pin !== f.pin2) return setErr("الرقم السري وتأكيده مو متطابقين.");
     setBusy(true);
     const r = await call<{ devCode?: string; phone?: string }>("/api/auth/otp/send", "POST", { phone: f.phone });
@@ -61,7 +61,7 @@ export default function CafeJoin() {
           <div className="field"><label htmlFor="cj-owner">اسمك</label><input id="cj-owner" value={f.ownerName} onChange={(e) => set("ownerName", e.target.value)} autoComplete="name" /></div>
           <div className="field"><label htmlFor="cj-phone">رقم جوالك</label><input id="cj-phone" type="tel" dir="ltr" inputMode="tel" placeholder="05xxxxxxxx" value={f.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" /></div>
           <div className="row" style={{ alignItems: "flex-start" }}>
-            <div className="field" style={{ flex: 1 }}><label htmlFor="cj-pin">رقم سري للدخول</label><input id="cj-pin" type="password" dir="ltr" inputMode="numeric" value={f.pin} onChange={(e) => set("pin", e.target.value)} placeholder="٤ إلى ٨ أرقام" /></div>
+            <div className="field" style={{ flex: 1 }}><label htmlFor="cj-pin">رقم سري للدخول</label><input id="cj-pin" type="password" dir="ltr" inputMode="numeric" value={f.pin} onChange={(e) => set("pin", e.target.value)} placeholder="4 إلى 8 أرقام" /></div>
             <div className="field" style={{ flex: 1 }}><label htmlFor="cj-pin2">تأكيد الرقم السري</label><input id="cj-pin2" type="password" dir="ltr" inputMode="numeric" value={f.pin2} onChange={(e) => set("pin2", e.target.value)} /></div>
           </div>
           {err && <p className="err" role="alert">{err}</p>}
