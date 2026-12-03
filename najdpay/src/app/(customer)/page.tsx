@@ -28,17 +28,30 @@ export default async function CustomerHome() {
   return (
     <main className="page narrow home">
       <section className="hero">
-        <span className="hero-chip">اشتراكات القهوة الشهرية</span>
-        <h1>قهوتك اليومية، باشتراك شهري أوفر</h1>
-        <p>اشترك في مقهاك المفضل، وادفع مرة وحدة بالشهر، واعرض الرمز عند الكاونتر. بدون كاش ولا بطاقة كل مرة.</p>
-        <div className="hero-cta">
-          <a className="btn btn-lg hero-btn" href="#cafes">تصفح المقاهي</a>
-          <Link className="btn btn-lg hero-ghost" href="/me">اشتراكاتي</Link>
+        <div className="hero-mesh" aria-hidden="true" />
+        <div className="hero-copy">
+          <span className="hero-chip">اشتراكات القهوة الشهرية</span>
+          <h1>قهوتك اليومية، باشتراك شهري أوفر</h1>
+          <p>اشترك في مقهاك المفضل، وادفع مرة وحدة بالشهر، واعرض الرمز عند الكاونتر. بدون كاش ولا بطاقة كل مرة.</p>
+          <div className="hero-cta">
+            <a className="btn btn-lg hero-btn" href="#cafes">تصفح المقاهي ←</a>
+            <Link className="btn btn-lg hero-ghost" href="/me">اشتراكاتي</Link>
+          </div>
         </div>
-        <div className="hero-pass" aria-hidden="true">
-          <div className="hp-row"><span>قهوة المقهى</span><span>باقة الشهر</span></div>
-          <div className="hp-count"><b>١٦</b><span>من ٢٠ كوب</span></div>
-          <div className="hp-dots">{Array.from({ length: 20 }, (_, i) => <i key={i} className={i < 4 ? "used" : ""} />)}</div>
+        {/* بطاقة توضيحية بأسلوب لوحة التحكم: كم باقي في الباقة واستهلاك الأسبوع */}
+        <div className="hero-card" aria-hidden="true">
+          <div className="hc-top">
+            <span>باقة الشهر · قهوة المقهى</span>
+            <span className="hc-up">وفّرت ٢٢٪</span>
+          </div>
+          <div className="hc-num num">١٦ <small>كوب باقي من ٢٠</small></div>
+          <div className="hc-bars">
+            {[30, 45, 25, 60, 80, 70, 95].map((h, i) => <i key={i} style={{ height: `${h}%` }} className={i >= 4 ? "on" : ""} />)}
+          </div>
+          <div className="hc-foot">
+            <span className="num">آخر ٧ أيام</span>
+            <span className="hc-btn">اعرض الرمز</span>
+          </div>
         </div>
       </section>
 

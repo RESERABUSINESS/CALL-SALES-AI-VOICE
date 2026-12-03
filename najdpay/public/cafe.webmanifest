@@ -7,7 +7,7 @@
   "start_url": "/cafe",
   "scope": "/cafe",
   "display": "standalone",
-  "background_color": "#17211a",
-  "theme_color": "#17211a",
+  "background_color": "#0d253d",
+  "theme_color": "#0d253d",
   "icons": [{ "src": "/icon-cafe.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
