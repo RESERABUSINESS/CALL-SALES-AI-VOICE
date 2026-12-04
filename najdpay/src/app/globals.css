@@ -463,3 +463,40 @@ td { font-variant-numeric: tabular-nums; }
 .faq summary { cursor: pointer; font-weight: 500; }
 .faq details p { margin-top: 6px; }
 @media (max-width: 760px) { .team-form { grid-template-columns: 1fr; } }
+
+/* بطاقة الاشتراك المعلّقة: سما، إطار مربعات وردي، وملصقات.
+   الملصقات فوق الاسم وتحت الرمز بس، ولا وحدة منها تغطي الرمز عشان المسح. */
+.lanyard { position: relative; border-radius: 22px; overflow: hidden; padding: 0 16px 18px; display: flex; flex-direction: column; align-items: center;
+  background:
+    radial-gradient(60px 18px at 12% 16%, #fff 98%, transparent), radial-gradient(34px 20px at 20% 12%, #fff 98%, transparent),
+    radial-gradient(56px 16px at 88% 8%, #fff 98%, transparent), radial-gradient(30px 16px at 82% 5%, #fff 98%, transparent),
+    radial-gradient(70px 20px at 90% 86%, #fff 98%, transparent), radial-gradient(36px 22px at 80% 83%, #fff 98%, transparent),
+    radial-gradient(60px 18px at 6% 94%, #fff 98%, transparent),
+    linear-gradient(#7fc3f2, #b9e1fb 60%, #e3f3fd); color: #14223a; }
+.lanyard .hang { display: flex; flex-direction: column; align-items: center; transform-origin: 50% -40px; animation: np-swing 2.2s cubic-bezier(.3, .6, .3, 1) both; width: 100%; }
+@keyframes np-swing { 0% { rotate: 9deg; } 30% { rotate: -6deg; } 55% { rotate: 3deg; } 78% { rotate: -1deg; } 100% { rotate: 0deg; } }
+.lanyard .strap { width: 30px; height: 40px; border-radius: 0 0 4px 4px; background: #9aa1ad; box-shadow: inset 0 -3px 0 #7d8490; }
+.lanyard .clip { width: 46px; height: 12px; border-radius: 4px; margin-top: -2px; background: #5aa6e0; }
+.badge { position: relative; width: min(300px, 100%); border-radius: 20px; padding: 12px; margin-top: -2px; background: repeating-conic-gradient(#f2789f 0 25%, #ffc4d6 0 50%) 0 0 / 18px 18px; }
+.badge-in { background: #ffdbe6; border-radius: 12px; padding: 14px 14px 22px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.since { font: 700 .68rem var(--font-pixel), monospace; color: #d9507c; letter-spacing: .02em; }
+.holder { font-size: 1.3rem; line-height: 1.3; }
+.badge-sub { font-size: .78rem; color: #8a4560; }
+.badge .qr-box { margin-top: 10px; padding: 10px; border-radius: 12px; box-shadow: 0 0 0 3px #14223a; gap: 0; }
+.badge .qr-box img, .qr-wait { width: 196px; height: 196px; }
+.badge .qr-box.off { width: 100%; padding: 18px 12px; }
+.badge-timer { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .74rem; color: #8a4560; }
+.badge-timer .timer { width: 40px; height: 4px; background: #ffb8cc; }
+.badge-timer .timer i { background: #d9507c; }
+.px { font-family: var(--font-pixel), monospace; font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.stk { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.1; box-shadow: 0 0 0 3px #fff, 0 6px 0 -1px rgba(0, 0, 0, .12); }
+.stk span { font-size: .7rem; font-weight: 700; }
+.stk-cups { inset-inline-start: -16px; top: -10px; min-width: 82px; height: 64px; padding: 0 10px; border-radius: 50% 46% 52% 44%; background: #4cc85a; color: #0f2a12; rotate: 10deg; }
+.stk-cups b { font-size: 1.75rem; letter-spacing: -1px; }
+.stk-days { inset-inline-end: -16px; bottom: 6px; width: 60px; height: 60px; border-radius: 14px; background: #86cbff; color: #1a4fa0; rotate: -9deg; }
+.stk-days b { font-size: 1.4rem; }
+.stk-save { left: 50%; translate: -50% 0; bottom: -14px; flex-direction: row; gap: 4px; white-space: nowrap; padding: 5px 12px; border-radius: 8px; background: #ffe45c; color: #14223a; font-size: .78rem; font-weight: 700; rotate: -3deg; }
+.lanyard .flash { border-radius: 20px; z-index: 2; }
+.lanyard-note { margin: 26px 0 0; font-size: .8rem; color: #0d2b4a; }
+@media (max-width: 360px) { .badge .qr-box img, .qr-wait { width: 170px; height: 170px; } .stk-cups { inset-inline-start: -8px; } .stk-days { inset-inline-end: -8px; } }
+@media (prefers-reduced-motion: reduce) { .lanyard .hang { animation: none; } }

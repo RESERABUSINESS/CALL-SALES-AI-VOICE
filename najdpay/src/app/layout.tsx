@@ -16,6 +16,9 @@ const thmanyah = localFont({
   display: "swap",
 });
 
+// خط نقطي للأرقام في بطاقة الاشتراك (Silkscreen، رخصة SIL OFL)
+const pixel = localFont({ src: "./fonts/Silkscreen-Bold.ttf", weight: "700", variable: "--font-pixel", display: "swap" });
+
 export const metadata: Metadata = {
   title: "نجد باي",
   description: "اشتراكات القهوة الشهرية للمقاهي",
@@ -29,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const dataTheme = theme === "light" || theme === "dark" ? theme : undefined;
   return (
     <html lang="ar" dir="rtl" data-theme={dataTheme}>
-      <body className={thmanyah.variable}>
+      <body className={`${thmanyah.variable} ${pixel.variable}`}>
         {(await getSettings()).demoMode && <div className="demo-bar">نسخة تجريبية: الدفع وهمي ورمز التحقق يظهر على الشاشة</div>}
         {children}
       </body>

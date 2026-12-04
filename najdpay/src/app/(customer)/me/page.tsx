@@ -38,7 +38,7 @@ export default async function MePage() {
   await reconcileCustomer(customer.id);
   const subs = await db.subscription.findMany({
     where: { customerId: customer.id, status: "active" },
-    include: { cafe: true, redemptions: { orderBy: { createdAt: "desc" }, take: 8 } },
+    include: { cafe: true, package: { select: { normalCupHalalas: true } }, redemptions: { orderBy: { createdAt: "desc" }, take: 8 } },
     orderBy: { startsAt: "desc" },
   });
   const jobs = await db.employee.findMany({
@@ -52,6 +52,9 @@ export default async function MePage() {
     _count: { _all: true },
   });
   const used = Object.fromEntries(usedToday.map((u) => [u.employeeId, u._count._all]));
+  // «مشترك من» على البطاقة: يوم.شهر.سنة بالأرقام
+  const since = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", day: "2-digit", month: "2-digit", year: "2-digit" }).format(d).replace(/\//g, ".");
+  const now = Date.now();
 
   return (
     <main className="page narrow">
@@ -75,6 +78,7 @@ export default async function MePage() {
               initialLeft={left}
               disabled={off}
               disabledText="قهوة الشركة موقوفة حاليًا. راجع مسؤول شركتك."
+              holder={customer.name}
             />
             <div className="meta-rows">
               <div><span className="muted">يشمل</span><b>{itemsText(items)}</b></div>
@@ -95,7 +99,19 @@ export default async function MePage() {
         const expired = s.endsAt ? s.endsAt < new Date() : false;
         return (
           <section key={s.id} className="stack">
-            <LiveCode subscriptionId={s.id} cafeName={s.cafe.name} title={s.title} cups={s.cups} initialLeft={s.cupsLeft} disabled={expired || s.cupsLeft <= 0} />
+            <LiveCode
+              subscriptionId={s.id}
+              cafeName={s.cafe.name}
+              title={s.title}
+              cups={s.cups}
+              initialLeft={s.cupsLeft}
+              disabled={expired || s.cupsLeft <= 0}
+              holder={customer.name}
+              since={since(customer.createdAt)}
+              daysLeft={s.endsAt ? Math.max(0, Math.ceil((s.endsAt.getTime() - now) / 86_400_000)) : null}
+              // التوفير = الأكواب اللي صرفها × (سعر الكوب العادي − سعر الكوب في الباقة)
+              savedHalalas={(s.cups - s.cupsLeft) * (s.package.normalCupHalalas - s.priceHalalas / s.cups)}
+            />
             <div className="meta-rows">
               <div><span className="muted">يشمل</span><b>{itemsText(items)}</b></div>
               <div><span className="muted">القواعد</span><b className="small">حار أو بارد · حجم عادي</b></div>

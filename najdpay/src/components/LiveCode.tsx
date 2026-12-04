@@ -13,10 +13,15 @@ type Props = {
   disabled: boolean;
   kind?: "subscription" | "employee";
   disabledText?: string;
+  // للبطاقة المعلّقة: اسم المشترك، ومن متى مشترك، وكم يوم باقي، وكم وفّر
+  holder?: string;
+  since?: string;
+  daysLeft?: number | null;
+  savedHalalas?: number | null;
 };
 const nf = new Intl.NumberFormat("ar-SA-u-nu-latn");
 
-export default function LiveCode({ subscriptionId, cafeName, title, cups, initialLeft, disabled, kind = "subscription", disabledText }: Props) {
+export default function LiveCode({ subscriptionId, cafeName, title, cups, initialLeft, disabled, kind = "subscription", disabledText, holder, since, daysLeft, savedHalalas }: Props) {
   const emp = kind === "employee";
   const [img, setImg] = useState<string | null>(null);
   const [left, setLeft] = useState(initialLeft);
@@ -62,25 +67,46 @@ export default function LiveCode({ subscriptionId, cafeName, title, cups, initia
     return () => { stop = true; clearTimeout(poll); clearInterval(tick); };
   }, [subscriptionId, disabled, emp]);
 
+  const saved = savedHalalas != null && savedHalalas > 0 ? Math.round(savedHalalas / 100) : 0;
+
   return (
-    <div className="pass">
-      <div className="pass-row"><span>{emp ? `قهوة ${title}` : `باقة ${title}`}</span><span>{cafeName}</span></div>
-      <div className="pass-count"><strong className="num">{nf.format(left)}</strong><span>{emp ? `كوب باقي لك اليوم من ${nf.format(cups)}` : `كوب متبقي من ${nf.format(cups)}`}</span></div>
-      <div className="dots" aria-hidden="true">
-        {Array.from({ length: cups }, (_, i) => <span key={i} className={i >= left ? "used" : ""} />)}
-      </div>
-      {disabled ? (
-        <div className="qr-box"><p className="qr-note">{disabledText ?? "الباقة خلصت أو انتهت. تقدر تشترك من جديد من صفحة المقهى."}</p></div>
-      ) : (
-        <div className="qr-box">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {img ? <img src={img} alt="رمز الاشتراك" /> : <div style={{ width: 220, height: 220 }} />}
-          <div className="timer"><i style={{ transform: `scaleX(${secs / 30})` }} /></div>
-          <span className="qr-note">اعرضه للباريستا · يتجدد خلال <b className="num">{nf.format(secs)}</b> ثانية</span>
-          {err && <span className="qr-note" style={{ color: "#b42318" }}>{err}</span>}
+    <div className="lanyard">
+      <div className="hang">
+        <div className="strap" aria-hidden="true" />
+        <div className="clip" aria-hidden="true" />
+        <div className="badge">
+          <div className="badge-in">
+            {since && <span className="since" dir="ltr">since {since}</span>}
+            <b className="holder">{holder || "مشترك"}</b>
+            <span className="badge-sub">{cafeName} · {emp ? `قهوة ${title}` : `باقة ${title}`}</span>
+            {disabled ? (
+              <div className="qr-box off"><p className="qr-note">{disabledText ?? "الباقة خلصت أو انتهت. تقدر تشترك من جديد من صفحة المقهى."}</p></div>
+            ) : (
+              <div className="qr-box">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {img ? <img src={img} alt="رمز الاشتراك" /> : <div className="qr-wait" />}
+              </div>
+            )}
+            {!disabled && (
+              <div className="badge-timer">
+                <div className="timer"><i style={{ transform: `scaleX(${secs / 30})` }} /></div>
+                <span>يتجدد خلال <b className="px">{secs}</b> ثانية</span>
+              </div>
+            )}
+            {err && <span className="qr-note" style={{ color: "#b42318" }}>{err}</span>}
+          </div>
+          <div className="stk stk-cups" aria-label={`باقي ${left} كوب من ${cups}`}>
+            <b className="px">{left}</b><span>{emp ? "باقي اليوم" : "كوب باقي"}</span>
+          </div>
+          {!emp && daysLeft != null && (
+            <div className="stk stk-days"><b className="px">{daysLeft}</b><span>{daysLeft === 1 ? "يوم" : "أيام"}</span></div>
+          )}
+          {!emp && saved > 0 && <div className="stk stk-save">وفّرت <b className="px">{saved}</b> ريال</div>}
+          {emp && <div className="stk stk-save">من <b className="px">{cups}</b> باليوم</div>}
+          {flash && <div className="flash" role="status"><span>تم صرف كوب ✓</span><span style={{ fontSize: ".95rem" }}>{emp ? `باقي لك اليوم ${nf.format(left)}` : `باقي ${nf.format(left)} كوب`}</span></div>}
         </div>
-      )}
-      {flash && <div className="flash" role="status"><span>تم صرف كوب ✓</span><span style={{ fontSize: ".95rem" }}>{emp ? `باقي لك اليوم ${nf.format(left)}` : `باقي ${nf.format(left)} كوب`}</span></div>}
+      </div>
+      {!disabled && <p className="lanyard-note">ارفع سطوع الشاشة واعرضها للباريستا</p>}
     </div>
   );
 }
